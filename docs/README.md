@@ -12,6 +12,8 @@ Bu dizin, LastikPoint lastik seçim, randevu ve servis yönetim platformunun tü
 
 * 🧭 **[docs/README.md](README.md) = "Belgeleri Nerede Bulurum?"** (Dizin ve Belge Envanter Haritası)
 * 🚀 **[00-devir-rehberi/DEVIR_REHBERI.md](00-devir-rehberi/DEVIR_REHBERI.md) = "Proje Bugün Ne Durumda ve Nasıl Devralınır?"** (Ana Devir Merkezi)
+* 🗺️ **[00-devir-rehberi/DURUM_VE_YOL_HARITASI.md](00-devir-rehberi/DURUM_VE_YOL_HARITASI.md) = "Faz Faz Yol Haritası & Canlı Durum"** (Neler Yapıldı, Sırada Ne Var?)
+* 🌐 **[02-musteri-deneyimi-ve-vitrin/MUSTERI_WEB_SARTNAMESI.md](02-musteri-deneyimi-ve-vitrin/MUSTERI_WEB_SARTNAMESI.md) = "Müşteri Web Sitesi Şartnamesi (A'dan Z'ye)"** (Vitrinin tüm kural ve ekran şartnamesi)
 * 🏛️ **[01-mimari-ve-altyapi/TEKNIK_MIMARI.md](01-mimari-ve-altyapi/TEKNIK_MIMARI.md) = "Teknik Mimari ve Şemalar"** (Monorepo, .NET 10 API, PostgreSQL şemaları ve React Router yapısı)
 
 ---
