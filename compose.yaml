@@ -1,0 +1,37 @@
+# LastikPoint Yerel Geliştirme Docker Compose Yapılandırması
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: lastik_postgres
+    environment:
+      POSTGRES_DB: lastik_dev
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - lastik_pg_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d lastik_dev"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: lastik_api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:5180
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=lastik_dev;Username=postgres;Password=postgres
+    ports:
+      - "127.0.0.1:5180:5180"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  lastik_pg_dev:

@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "version": "1.0.0",
+  "name": "hotel-storage",
+  "updatedAt": "2026-11-05T14:10:00Z",
+  "records": [
+    {
+      "id": "HOTEL-1001",
+      "plateNumber": "34 ABC 789",
+      "customerName": "Ahmet Yılmaz",
+      "customerPhone": "0532 555 45 67",
+      "vehicleBrandModel": "Volkswagen Passat B8 (2020)",
+      "storageLocation": "RAF-B2-14 (Depo 2)",
+      "seasonType": "winter",
+      "tireBrandModel": "Petlas SnowMaster W651",
+      "tireSize": "205/55 R16",
+      "dotYear": 2024,
+      "hasRims": true,
+      "treadDepthMm": {
+        "frontLeft": 6.8,
+        "frontRight": 6.5,
+        "rearLeft": 7.1,
+        "rearRight": 7.0
+      },
+      "intakeDate": "15.04.2026",
+      "estimatedReturnDate": "15.11.2026",
+      "status": "stored",
+      "conditionNotes": "Lastiklerde balon veya yara yok. Diş derinliği kondisyonu mükemmel seviyede.",
+      "qrCode": "LP-HOTEL-34ABC789"
+    },
+    {
+      "id": "HOTEL-1002",
+      "plateNumber": "06 ANK 202",
+      "customerName": "Murat Kaya",
+      "customerPhone": "0544 333 11 22",
+      "vehicleBrandModel": "BMW 320i Sedan (2022)",
+      "storageLocation": "RAF-A1-08 (Depo 1)",
+      "seasonType": "winter",
+      "tireBrandModel": "Petlas Velox Sport Run-Flat",
+      "tireSize": "225/45 R17",
+      "dotYear": 2024,
+      "hasRims": false,
+      "treadDepthMm": {
+        "frontLeft": 5.2,
+        "frontRight": 5.0,
+        "rearLeft": 4.8,
+        "rearRight": 4.9
+      },
+      "intakeDate": "20.04.2026",
+      "estimatedReturnDate": "01.11.2026",
+      "status": "stored",
+      "conditionNotes": "Ön lastiklerde düzenli aşınma var. Bir sonraki montajda ön-arka rotasyon önerilir.",
+      "qrCode": "LP-HOTEL-06ANK202"
+    },
+    {
+      "id": "HOTEL-1003",
+      "plateNumber": "35 IZM 450",
+      "customerName": "Selin Demir",
+      "customerPhone": "0505 888 99 00",
+      "vehicleBrandModel": "Renault Megane Icon (2021)",
+      "storageLocation": "RAF-C3-22 (Depo 3)",
+      "seasonType": "winter",
+      "tireBrandModel": "Lassa Snoways 4",
+      "tireSize": "205/55 R16",
+      "dotYear": 2023,
+      "hasRims": true,
+      "treadDepthMm": {
+        "frontLeft": 3.8,
+        "frontRight": 3.6,
+        "rearLeft": 4.2,
+        "rearRight": 4.0
+      },
+      "intakeDate": "10.05.2026",
+      "estimatedReturnDate": "25.10.2026",
+      "status": "stored",
+      "conditionNotes": "Ön lastikler tavsiye edilen kışlık güvenlik sınırı olan 4.0 mm altına inmiştir. Müşteriye yeni lastik tavsiyesi verilmelidir.",
+      "qrCode": "LP-HOTEL-35IZM450"
+    }
+  ]
+}

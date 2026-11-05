@@ -1,0 +1,64 @@
+using Microsoft.EntityFrameworkCore;
+using Lastik.Api.Models;
+
+namespace Lastik.Api.Data;
+
+public class LastikDbContext : DbContext
+{
+    public LastikDbContext(DbContextOptions<LastikDbContext> options) : base(options)
+    {
+    }
+
+    public DbSet<TireProductEntity> Tires => Set<TireProductEntity>();
+    public DbSet<ProductVariantEntity> Variants => Set<ProductVariantEntity>();
+    public DbSet<TireHotelEntity> HotelRecords => Set<TireHotelEntity>();
+    public DbSet<AppointmentEntity> Appointments => Set<AppointmentEntity>();
+    public DbSet<ServiceLogEntity> ServiceLogs => Set<ServiceLogEntity>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        // Tires
+        modelBuilder.Entity<TireProductEntity>(b =>
+        {
+            b.ToTable("tires");
+            b.HasKey(t => t.Id);
+            b.HasMany(t => t.Variants)
+             .WithOne()
+             .HasForeignKey(v => v.TireProductId)
+             .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ProductVariantEntity>(b =>
+        {
+            b.ToTable("tire_variants");
+            b.HasKey(v => v.Id);
+        });
+
+        // Hotel
+        modelBuilder.Entity<TireHotelEntity>(b =>
+        {
+            b.ToTable("hotel_records");
+            b.HasKey(h => h.Id);
+            b.HasIndex(h => h.PlateNumber);
+        });
+
+        // Appointments
+        modelBuilder.Entity<AppointmentEntity>(b =>
+        {
+            b.ToTable("appointments");
+            b.HasKey(a => a.Id);
+            b.HasIndex(a => a.AppointmentDate);
+            b.HasIndex(a => a.PlateNumber);
+        });
+
+        // Service Logs
+        modelBuilder.Entity<ServiceLogEntity>(b =>
+        {
+            b.ToTable("service_logs");
+            b.HasKey(s => s.Id);
+            b.HasIndex(s => s.PlateNumber);
+        });
+    }
+}

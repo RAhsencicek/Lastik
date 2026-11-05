@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "version": "1.0.0",
+  "name": "appointments",
+  "updatedAt": "2026-11-05T14:10:00Z",
+  "appointments": [
+    {
+      "id": "APT-801",
+      "plateNumber": "34 ABC 789",
+      "customerName": "Ahmet Yılmaz",
+      "customerPhone": "0532 555 45 67",
+      "serviceType": "Lastik Oteli Çıkış & Sezonluk Montaj",
+      "appointmentDate": "2026-11-04",
+      "timeSlot": "11:30 - 12:15",
+      "bayLift": "Lift 1 (Hızlı Montaj)",
+      "technicianName": "Mehmet Usta",
+      "status": "in_progress",
+      "notes": "Oteldeki Petlas kışlıklar hazırlandı. Balans yapılıp araca takılacak.",
+      "totalAmount": 600,
+      "isHotelCustomer": true
+    }
+  ]
+}
