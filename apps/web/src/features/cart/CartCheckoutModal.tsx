@@ -16,7 +16,7 @@ import {
   ShoppingBag,
   Truck
 } from 'lucide-react';
-import { CartItem, Appointment } from '../../shared/types';
+import { CartItem, Appointment, OrderRecord, OrderItemRecord } from '../../shared/types';
 
 interface CartCheckoutModalProps {
   isOpen: boolean;
@@ -27,6 +27,8 @@ interface CartCheckoutModalProps {
   onToggleAssembly: (productId: string, selectedDot: number) => void;
   onClearCart: () => void;
   onCompleteOrder: (appointmentData?: Partial<Appointment>) => void;
+  onSaveOrder?: (order: OrderRecord) => void;
+  onOpenTracking?: (orderNumber: string) => void;
 }
 
 export const CartCheckoutModal: React.FC<CartCheckoutModalProps> = ({
@@ -37,9 +39,12 @@ export const CartCheckoutModal: React.FC<CartCheckoutModalProps> = ({
   onRemoveItem,
   onToggleAssembly,
   onClearCart,
-  onCompleteOrder
+  onCompleteOrder,
+  onSaveOrder,
+  onOpenTracking
 }) => {
   const [step, setStep] = useState<'cart' | 'checkout' | 'success'>('cart');
+  const [createdOrderNumber, setCreatedOrderNumber] = useState<string>('LP-2026-9812');
 
   // Form State
   const [deliveryType, setDeliveryType] = useState<'workshop' | 'shipping'>('workshop');
@@ -70,6 +75,48 @@ export const CartCheckoutModal: React.FC<CartCheckoutModalProps> = ({
 
   const handleFinishOrder = (e: React.FormEvent) => {
     e.preventDefault();
+    const newOrderNumber = `LP-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    setCreatedOrderNumber(newOrderNumber);
+
+    const orderItems: OrderItemRecord[] = cartItems.map((item) => {
+      const variant = item.product.variants.find((v) => v.dotYear === item.selectedDot) || item.product.variants[0];
+      return {
+        productId: item.product.id,
+        brand: item.product.brand,
+        patternName: item.product.patternName,
+        dotYear: item.selectedDot,
+        size: `${item.product.width}/${item.product.ratio} R${item.product.rimDiameter}`,
+        quantity: item.quantity,
+        unitPrice: variant.price,
+        withAssembly: item.withAssembly,
+        assemblyPricePerTire: item.assemblyPricePerTire
+      };
+    });
+
+    const newOrderRecord: OrderRecord = {
+      orderNumber: newOrderNumber,
+      createdAt: new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+      customerName,
+      customerPhone,
+      plateNumber: plateNumber.toUpperCase(),
+      carModel,
+      deliveryType,
+      appointmentDate: deliveryType === 'workshop' ? appointmentDate : undefined,
+      timeSlot: deliveryType === 'workshop' ? timeSlot : undefined,
+      bayLift: deliveryType === 'workshop' ? selectedLift : undefined,
+      items: orderItems,
+      paymentMethod,
+      paymentStatus: paymentMethod === 'workshop_pay' ? 'pending_at_workshop' : 'paid',
+      totalAmount: grandTotal,
+      installment,
+      orderStatus: 'received',
+      notes: deliveryType === 'workshop' ? 'Atölyede montaj ve balans randevusu' : 'Adrese kargo siparişi'
+    };
+
+    if (onSaveOrder) {
+      onSaveOrder(newOrderRecord);
+    }
+
     if (deliveryType === 'workshop') {
       onCompleteOrder({
         plateNumber: plateNumber.toUpperCase(),
@@ -485,7 +532,7 @@ export const CartCheckoutModal: React.FC<CartCheckoutModalProps> = ({
               <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200 max-w-md mx-auto text-left font-mono text-xs space-y-2">
                 <div className="flex justify-between border-b border-slate-200 pb-2">
                   <span className="text-slate-500">Rezervasyon Fiş No:</span>
-                  <span className="text-red-600 font-black">LP-2026-9812</span>
+                  <span className="text-red-600 font-black text-sm">{createdOrderNumber}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Araç Plakası:</span>
@@ -511,7 +558,20 @@ export const CartCheckoutModal: React.FC<CartCheckoutModalProps> = ({
                 </div>
               </div>
 
-              <div className="flex justify-center gap-3">
+              <div className="flex flex-col sm:flex-row justify-center gap-2.5">
+                {onOpenTracking && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClearCart();
+                      onClose();
+                      onOpenTracking(createdOrderNumber);
+                    }}
+                    className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-all shadow-md shadow-red-600/20"
+                  >
+                    Siparişi & Randevuyu Takip Et
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {

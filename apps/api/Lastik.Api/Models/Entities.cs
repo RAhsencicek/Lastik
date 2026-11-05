@@ -94,3 +94,41 @@ public class ServiceLogEntity
     public decimal TotalAmount { get; set; }
     public string Notes { get; set; } = string.Empty;
 }
+
+public class OrderEntity
+{
+    public string OrderNumber { get; set; } = string.Empty;
+    public string CreatedAt { get; set; } = string.Empty;
+    public string CustomerName { get; set; } = string.Empty;
+    public string CustomerPhone { get; set; } = string.Empty;
+    public string PlateNumber { get; set; } = string.Empty;
+    public string CarModel { get; set; } = string.Empty;
+    public string DeliveryType { get; set; } = "workshop"; // workshop, shipping
+    public string? AppointmentDate { get; set; }
+    public string? TimeSlot { get; set; }
+    public string? BayLift { get; set; }
+    public string PaymentMethod { get; set; } = "cc"; // cc, eft, workshop_pay
+    public string PaymentStatus { get; set; } = "paid"; // paid, pending_at_workshop, eft_pending
+    public decimal TotalAmount { get; set; }
+    public int Installment { get; set; } = 1;
+    public string OrderStatus { get; set; } = "received"; // received, preparing, ready_for_service, completed, cancelled
+    public string? Notes { get; set; }
+    public string? RevisedAt { get; set; }
+
+    public List<OrderItemEntity> Items { get; set; } = new();
+}
+
+public class OrderItemEntity
+{
+    public string Id { get; set; } = string.Empty;
+    public string OrderNumber { get; set; } = string.Empty;
+    public string ProductId { get; set; } = string.Empty;
+    public string Brand { get; set; } = string.Empty;
+    public string PatternName { get; set; } = string.Empty;
+    public int DotYear { get; set; }
+    public string Size { get; set; } = string.Empty;
+    public int Quantity { get; set; }
+    public decimal UnitPrice { get; set; }
+    public bool WithAssembly { get; set; }
+    public decimal AssemblyPricePerTire { get; set; }
+}

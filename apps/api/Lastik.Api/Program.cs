@@ -128,4 +128,70 @@ app.MapPost("/api/crm/logs", async (ServiceLogEntity log, LastikDbContext db) =>
     return Results.Created($"/api/crm/logs/{log.Id}", log);
 });
 
+// 5. ORDERS & TRACKING API (Customer Website & Admin Integration)
+app.MapGet("/api/orders", async (LastikDbContext db) =>
+{
+    var orders = await db.Orders.Include(o => o.Items).OrderByDescending(o => o.CreatedAt).ToListAsync();
+    return Results.Ok(orders);
+});
+
+app.MapGet("/api/orders/{orderNumber}", async (string orderNumber, LastikDbContext db) =>
+{
+    var order = await db.Orders.Include(o => o.Items).FirstOrDefaultAsync(o => o.OrderNumber == orderNumber);
+    return order != null ? Results.Ok(order) : Results.NotFound();
+});
+
+app.MapGet("/api/orders/lookup", async (string query, LastikDbContext db) =>
+{
+    var clean = query.Trim().ToUpper();
+    var order = await db.Orders
+        .Include(o => o.Items)
+        .FirstOrDefaultAsync(o => o.OrderNumber.ToUpper() == clean ||
+                                  o.PlateNumber.Replace(" ", "").ToUpper() == clean.Replace(" ", "") ||
+                                  o.CustomerPhone.EndsWith(clean));
+    return order != null ? Results.Ok(order) : Results.NotFound();
+});
+
+app.MapPost("/api/orders", async (OrderEntity order, LastikDbContext db) =>
+{
+    if (string.IsNullOrWhiteSpace(order.OrderNumber))
+    {
+        order.OrderNumber = $"LP-2026-{Random.Shared.Next(1000, 9999)}";
+    }
+    if (string.IsNullOrWhiteSpace(order.CreatedAt))
+    {
+        order.CreatedAt = DateTime.UtcNow.ToString("dd.MM.yyyy HH:mm");
+    }
+
+    foreach (var item in order.Items)
+    {
+        if (string.IsNullOrWhiteSpace(item.Id))
+        {
+            item.Id = Guid.NewGuid().ToString();
+        }
+        item.OrderNumber = order.OrderNumber;
+    }
+
+    db.Orders.Add(order);
+    await db.SaveChangesAsync();
+    return Results.Created($"/api/orders/{order.OrderNumber}", order);
+});
+
+app.MapPatch("/api/orders/{orderNumber}/revise", async (string orderNumber, OrderRevisionDto dto, LastikDbContext db) =>
+{
+    var order = await db.Orders.Include(o => o.Items).FirstOrDefaultAsync(o => o.OrderNumber == orderNumber);
+    if (order == null) return Results.NotFound();
+
+    if (!string.IsNullOrWhiteSpace(dto.DeliveryType)) order.DeliveryType = dto.DeliveryType;
+    if (!string.IsNullOrWhiteSpace(dto.AppointmentDate)) order.AppointmentDate = dto.AppointmentDate;
+    if (!string.IsNullOrWhiteSpace(dto.TimeSlot)) order.TimeSlot = dto.TimeSlot;
+    if (!string.IsNullOrWhiteSpace(dto.BayLift)) order.BayLift = dto.BayLift;
+    order.RevisedAt = DateTime.UtcNow.ToString("dd.MM.yyyy HH:mm");
+
+    await db.SaveChangesAsync();
+    return Results.Ok(order);
+});
+
 app.Run();
+
+public record OrderRevisionDto(string? DeliveryType, string? AppointmentDate, string? TimeSlot, string? BayLift);

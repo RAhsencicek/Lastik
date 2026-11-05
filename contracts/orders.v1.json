@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "version": "1.0.0",
+  "name": "orders",
+  "updatedAt": "2026-11-05T14:40:00Z",
+  "orders": [
+    {
+      "orderNumber": "LP-2026-9812",
+      "createdAt": "2026-11-05T11:30:00Z",
+      "customer": {
+        "name": "Mehmet Akın",
+        "phone": "0532 999 88 77"
+      },
+      "vehicle": {
+        "plateNumber": "34 LP 2026",
+        "carModel": "Volkswagen Golf 8 (2023)"
+      },
+      "deliveryType": "workshop",
+      "appointment": {
+        "date": "2026-11-05",
+        "timeSlot": "11:00 - 11:45",
+        "bayLift": "Lift 1 (Hızlı Montaj Peronu)"
+      },
+      "items": [
+        {
+          "productId": "petlas-snowmaster-w651",
+          "brand": "Petlas",
+          "patternName": "SnowMaster W651 205/55R16 91H M+S 3PMSF",
+          "dotYear": 2026,
+          "size": "205/55 R16",
+          "quantity": 4,
+          "unitPrice": 2350,
+          "withAssembly": true,
+          "assemblyPricePerTire": 150
+        }
+      ],
+      "payment": {
+        "method": "workshop_pay",
+        "status": "pending_at_workshop",
+        "totalAmount": 10000,
+        "installment": 1
+      },
+      "orderStatus": "received",
+      "notes": "Müşteri atölyede montaj sırasında ödeme yapacak."
+    }
+  ]
+}

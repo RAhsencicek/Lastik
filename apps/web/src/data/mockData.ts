@@ -4,7 +4,8 @@ import {
   TireHotelRecord,
   Appointment,
   ServiceLog,
-  AutomationCampaign
+  AutomationCampaign,
+  OrderRecord
 } from '../shared/types';
 
 // Direct Vite Asset Imports (guarantees images always load without broken links)
@@ -539,3 +540,37 @@ export const VEHICLE_MAKES_DATA: Record<string, { models: string[]; commonSizes:
     commonSizes: ['185/65 R15', '205/55 R16', '235/50 R19', '195/55 R16']
   }
 };
+
+export const MOCK_ORDERS: OrderRecord[] = [
+  {
+    orderNumber: 'LP-2026-9812',
+    createdAt: '05.11.2026 11:30',
+    customerName: 'Mehmet Akın',
+    customerPhone: '0532 999 88 77',
+    plateNumber: '34 LP 2026',
+    carModel: 'Volkswagen Golf 8 (2023)',
+    deliveryType: 'workshop',
+    appointmentDate: '2026-11-05',
+    timeSlot: '11:00 - 11:45',
+    bayLift: 'Lift 1 (Hızlı Montaj Peronu)',
+    items: [
+      {
+        productId: 'petlas-snowmaster-w651',
+        brand: 'Petlas',
+        patternName: 'SnowMaster W651 205/55R16 91H M+S 3PMSF',
+        dotYear: 2026,
+        size: '205/55 R16',
+        quantity: 4,
+        unitPrice: 2350,
+        withAssembly: true,
+        assemblyPricePerTire: 150
+      }
+    ],
+    paymentMethod: 'workshop_pay',
+    paymentStatus: 'pending_at_workshop',
+    totalAmount: 10000,
+    installment: 1,
+    orderStatus: 'received',
+    notes: 'Müşteri atölyede montaj sırasında ödeme yapacak.'
+  }
+];

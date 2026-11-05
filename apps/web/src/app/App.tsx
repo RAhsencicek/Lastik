@@ -3,13 +3,15 @@ import { Routes, Route, useNavigate, useParams, Navigate } from 'react-router';
 import {
   MOCK_TIRES,
   MOCK_SERVICES,
-  MOCK_TIRE_HOTEL_RECORDS
+  MOCK_TIRE_HOTEL_RECORDS,
+  MOCK_ORDERS
 } from '../data/mockData';
 import {
   TireProduct,
   CartItem,
   TireHotelRecord,
-  SeasonType
+  SeasonType,
+  OrderRecord
 } from '../shared/types';
 import { Navbar } from '../shared/layout/Navbar';
 import { Footer } from '../shared/layout/Footer';
@@ -22,6 +24,7 @@ import { FilterState } from '../features/catalog/FilterSidebar';
 import { TireHotelQueryModal } from '../features/hotel/TireHotelQueryModal';
 import { PhotoConsultModal } from '../features/consult/PhotoConsultModal';
 import { CartCheckoutModal } from '../features/cart/CartCheckoutModal';
+import { OrderTrackingModal } from '../features/orders/OrderTrackingModal';
 import { ServicesSection } from '../features/services/ServicesSection';
 import { Sparkles, ArrowRight } from 'lucide-react';
 
@@ -31,6 +34,7 @@ export default function App() {
   // Core Data
   const [products] = useState<TireProduct[]>(MOCK_TIRES);
   const [hotelRecords] = useState<TireHotelRecord[]>(MOCK_TIRE_HOTEL_RECORDS);
+  const [orders, setOrders] = useState<OrderRecord[]>(MOCK_ORDERS);
 
   // Cart State
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
@@ -39,6 +43,7 @@ export default function App() {
   // Modals
   const [isPhotoConsultOpen, setIsPhotoConsultOpen] = useState<boolean>(false);
   const [isHotelModalOpen, setIsHotelModalOpen] = useState<boolean>(false);
+  const [isOrderTrackingOpen, setIsOrderTrackingOpen] = useState<boolean>(false);
   const [searchedPlate, setSearchedPlate] = useState<string>('');
 
   // Hero Search Active filter
@@ -151,6 +156,16 @@ export default function App() {
 
   const handleClearCart = () => {
     setCartItems([]);
+  };
+
+  const handleSaveOrder = (newOrder: OrderRecord) => {
+    setOrders((prev) => [newOrder, ...prev]);
+  };
+
+  const handleReviseOrder = (orderNumber: string, revisedData: Partial<OrderRecord>) => {
+    setOrders((prev) =>
+      prev.map((o) => (o.orderNumber === orderNumber ? { ...o, ...revisedData } : o))
+    );
   };
 
   // Hero Search Handlers
@@ -320,6 +335,7 @@ export default function App() {
         }}
         onOpenPhotoConsult={() => setIsPhotoConsultOpen(true)}
         onOpenAppointment={() => setIsCartOpen(true)}
+        onOpenOrderTracking={() => setIsOrderTrackingOpen(true)}
         onNavigateSection={handleNavbarNavigate}
       />
 
@@ -366,6 +382,7 @@ export default function App() {
           setIsHotelModalOpen(true);
         }}
         onOpenPhotoConsult={() => setIsPhotoConsultOpen(true)}
+        onOpenOrderTracking={() => setIsOrderTrackingOpen(true)}
       />
 
       {/* Modals */}
@@ -391,6 +408,17 @@ export default function App() {
         onToggleAssembly={handleToggleAssembly}
         onClearCart={handleClearCart}
         onCompleteOrder={() => {}}
+        onSaveOrder={handleSaveOrder}
+        onOpenTracking={(orderNo) => {
+          setIsOrderTrackingOpen(true);
+        }}
+      />
+
+      <OrderTrackingModal
+        isOpen={isOrderTrackingOpen}
+        onClose={() => setIsOrderTrackingOpen(false)}
+        orders={orders}
+        onReviseOrder={handleReviseOrder}
       />
     </div>
   );

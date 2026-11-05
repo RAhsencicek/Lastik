@@ -161,3 +161,41 @@ export interface AutomationCampaign {
   lastRunDate?: string;
   status: 'active' | 'scheduled' | 'draft';
 }
+
+// Order & Tracking Domain Models
+export type OrderStatus = 'received' | 'preparing' | 'ready_for_service' | 'completed' | 'cancelled';
+export type PaymentMethod = 'cc' | 'eft' | 'workshop_pay';
+export type PaymentStatus = 'paid' | 'pending_at_workshop' | 'eft_pending';
+
+export interface OrderItemRecord {
+  productId: string;
+  brand: string;
+  patternName: string;
+  dotYear: number;
+  size: string;
+  quantity: number;
+  unitPrice: number;
+  withAssembly: boolean;
+  assemblyPricePerTire: number;
+}
+
+export interface OrderRecord {
+  orderNumber: string;
+  createdAt: string;
+  customerName: string;
+  customerPhone: string;
+  plateNumber: string;
+  carModel: string;
+  deliveryType: 'workshop' | 'shipping';
+  appointmentDate?: string;
+  timeSlot?: string;
+  bayLift?: string;
+  items: OrderItemRecord[];
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
+  totalAmount: number;
+  installment: number;
+  orderStatus: OrderStatus;
+  notes?: string;
+  revisedAt?: string;
+}

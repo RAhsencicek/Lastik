@@ -14,6 +14,8 @@ public class LastikDbContext : DbContext
     public DbSet<TireHotelEntity> HotelRecords => Set<TireHotelEntity>();
     public DbSet<AppointmentEntity> Appointments => Set<AppointmentEntity>();
     public DbSet<ServiceLogEntity> ServiceLogs => Set<ServiceLogEntity>();
+    public DbSet<OrderEntity> Orders => Set<OrderEntity>();
+    public DbSet<OrderItemEntity> OrderItems => Set<OrderItemEntity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -59,6 +61,25 @@ public class LastikDbContext : DbContext
             b.ToTable("service_logs");
             b.HasKey(s => s.Id);
             b.HasIndex(s => s.PlateNumber);
+        });
+
+        // Orders & Order Items
+        modelBuilder.Entity<OrderEntity>(b =>
+        {
+            b.ToTable("orders");
+            b.HasKey(o => o.OrderNumber);
+            b.HasIndex(o => o.PlateNumber);
+            b.HasIndex(o => o.CustomerPhone);
+            b.HasMany(o => o.Items)
+             .WithOne()
+             .HasForeignKey(i => i.OrderNumber)
+             .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<OrderItemEntity>(b =>
+        {
+            b.ToTable("order_items");
+            b.HasKey(i => i.Id);
         });
     }
 }

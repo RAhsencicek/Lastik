@@ -13,11 +13,13 @@ import {
 interface FooterProps {
   onOpenHotelLookup: () => void;
   onOpenPhotoConsult: () => void;
+  onOpenOrderTracking?: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
   onOpenHotelLookup,
-  onOpenPhotoConsult
+  onOpenPhotoConsult,
+  onOpenOrderTracking
 }) => {
   return (
     <footer className="bg-slate-900 border-t border-slate-800 text-slate-400 text-xs">
@@ -95,6 +97,13 @@ export const Footer: React.FC<FooterProps> = ({
                   Ebadımı Bilmiyorum / Fotoğrafla Sor
                 </button>
               </li>
+              {onOpenOrderTracking && (
+                <li>
+                  <button onClick={onOpenOrderTracking} className="hover:text-red-400 font-bold transition-colors text-red-500">
+                    Sipariş & Randevu Takip / Revize
+                  </button>
+                </li>
+              )}
               <li>
                 <a href="#services-section" className="hover:text-white transition-colors">
                   3D Bilgisayarlı Rot Ayarı

@@ -9,7 +9,8 @@ import {
   CalendarCheck,
   Camera,
   Clock,
-  Car
+  Car,
+  Package
 } from 'lucide-react';
 import { CartItem } from '../types';
 
@@ -19,6 +20,7 @@ interface NavbarProps {
   onOpenHotelLookup: () => void;
   onOpenPhotoConsult: () => void;
   onOpenAppointment: () => void;
+  onOpenOrderTracking: () => void;
   onNavigateSection: (sectionId: string) => void;
 }
 
@@ -28,6 +30,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenHotelLookup,
   onOpenPhotoConsult,
   onOpenAppointment,
+  onOpenOrderTracking,
   onNavigateSection
 }) => {
   const totalItemsCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
@@ -135,6 +138,14 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <CalendarCheck className="w-4 h-4 text-slate-500" />
               <span>Randevu Al</span>
+            </button>
+
+            <button
+              onClick={onOpenOrderTracking}
+              className="px-3.5 py-2 hover:text-red-600 hover:bg-slate-50 rounded-lg transition-colors flex items-center gap-1.5"
+            >
+              <Package className="w-4 h-4 text-slate-500" />
+              <span>Sipariş & Randevu Takip</span>
             </button>
           </nav>
 
