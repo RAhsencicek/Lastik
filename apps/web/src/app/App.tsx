@@ -160,12 +160,33 @@ export default function App() {
 
   const handleSaveOrder = (newOrder: OrderRecord) => {
     setOrders((prev) => [newOrder, ...prev]);
+    // Canlı API mevcutsa backend'e asenkron ilet (admin paneline anında düşmesi için)
+    fetch('http://localhost:5180/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newOrder)
+    }).catch(() => {
+      // API çevrimdışıysa sessizce yerel state'ten devam et
+    });
   };
 
   const handleReviseOrder = (orderNumber: string, revisedData: Partial<OrderRecord>) => {
     setOrders((prev) =>
       prev.map((o) => (o.orderNumber === orderNumber ? { ...o, ...revisedData } : o))
     );
+    // Canlı API mevcutsa revizyonu backend'e asenkron ilet
+    fetch(`http://localhost:5180/api/orders/${orderNumber}/revise`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        deliveryType: revisedData.deliveryType,
+        appointmentDate: revisedData.appointmentDate,
+        timeSlot: revisedData.timeSlot,
+        bayLift: revisedData.bayLift
+      })
+    }).catch(() => {
+      // API çevrimdışıysa sessizce yerel state'ten devam et
+    });
   };
 
   // Hero Search Handlers

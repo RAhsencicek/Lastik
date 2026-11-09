@@ -132,3 +132,28 @@ public class OrderItemEntity
     public bool WithAssembly { get; set; }
     public decimal AssemblyPricePerTire { get; set; }
 }
+
+public class CustomerEntity
+{
+    public string Id { get; set; } = string.Empty;
+    public string FullName { get; set; } = string.Empty;
+    public string Phone { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string RegisteredAt { get; set; } = string.Empty;
+    public string VehiclesJson { get; set; } = "[]"; // JSON array of vehicle info
+}
+
+public class InquiryEntity
+{
+    public string Id { get; set; } = string.Empty;
+    public string Type { get; set; } = "photo_consult"; // photo_consult, stock_alert, general_inquiry
+    public string CustomerPhone { get; set; } = string.Empty;
+    public string? PlateNumber { get; set; }
+    public string? PhotoType { get; set; }
+    public string? RequestedSize { get; set; }
+    public string? RequestedPattern { get; set; }
+    public int? RequestedDot { get; set; }
+    public string? Notes { get; set; }
+    public string Status { get; set; } = "pending_review"; // pending_review, active, resolved
+    public string CreatedAt { get; set; } = string.Empty;
+}

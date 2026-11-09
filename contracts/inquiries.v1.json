@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "version": "1.0.0",
+  "name": "inquiries",
+  "updatedAt": "2026-11-09T10:45:00Z",
+  "inquiries": [
+    {
+      "id": "INQ-201",
+      "type": "photo_consult",
+      "customerPhone": "0532 999 88 77",
+      "plateNumber": "34 LP 2026",
+      "photoType": "license",
+      "notes": "Ruhsattaki kış lastiği ebadı için fiyat teklifi istendi.",
+      "status": "pending_review",
+      "createdAt": "2026-11-05T10:15:00Z"
+    },
+    {
+      "id": "INQ-202",
+      "type": "stock_alert",
+      "customerPhone": "0544 333 11 22",
+      "requestedSize": "225/45 R17",
+      "requestedPattern": "Petlas Velox Sport PT741",
+      "requestedDot": 2026,
+      "notes": "Stok gelince SMS bildirimi istendi.",
+      "status": "active",
+      "createdAt": "2026-11-06T14:20:00Z"
+    }
+  ]
+}

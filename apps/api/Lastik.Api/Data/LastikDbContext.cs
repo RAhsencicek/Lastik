@@ -16,6 +16,8 @@ public class LastikDbContext : DbContext
     public DbSet<ServiceLogEntity> ServiceLogs => Set<ServiceLogEntity>();
     public DbSet<OrderEntity> Orders => Set<OrderEntity>();
     public DbSet<OrderItemEntity> OrderItems => Set<OrderItemEntity>();
+    public DbSet<CustomerEntity> Customers => Set<CustomerEntity>();
+    public DbSet<InquiryEntity> Inquiries => Set<InquiryEntity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -80,6 +82,23 @@ public class LastikDbContext : DbContext
         {
             b.ToTable("order_items");
             b.HasKey(i => i.Id);
+        });
+
+        // Customers
+        modelBuilder.Entity<CustomerEntity>(b =>
+        {
+            b.ToTable("customers");
+            b.HasKey(c => c.Id);
+            b.HasIndex(c => c.Phone);
+        });
+
+        // Inquiries & Requests
+        modelBuilder.Entity<InquiryEntity>(b =>
+        {
+            b.ToTable("inquiries");
+            b.HasKey(q => q.Id);
+            b.HasIndex(q => q.CustomerPhone);
+            b.HasIndex(q => q.Status);
         });
     }
 }

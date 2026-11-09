@@ -192,6 +192,62 @@ app.MapPatch("/api/orders/{orderNumber}/revise", async (string orderNumber, Orde
     return Results.Ok(order);
 });
 
+// 6. CUSTOMERS API
+app.MapGet("/api/customers", async (LastikDbContext db) =>
+{
+    var customers = await db.Customers.OrderByDescending(c => c.RegisteredAt).ToListAsync();
+    return Results.Ok(customers);
+});
+
+app.MapGet("/api/customers/{id}", async (string id, LastikDbContext db) =>
+{
+    var customer = await db.Customers.FirstOrDefaultAsync(c => c.Id == id || c.Phone == id);
+    return customer != null ? Results.Ok(customer) : Results.NotFound();
+});
+
+app.MapPost("/api/customers", async (CustomerEntity customer, LastikDbContext db) =>
+{
+    if (string.IsNullOrWhiteSpace(customer.Id))
+    {
+        customer.Id = $"CUST-{Random.Shared.Next(100, 999)}";
+    }
+    if (string.IsNullOrWhiteSpace(customer.RegisteredAt))
+    {
+        customer.RegisteredAt = DateTime.UtcNow.ToString("o");
+    }
+    db.Customers.Add(customer);
+    await db.SaveChangesAsync();
+    return Results.Created($"/api/customers/{customer.Id}", customer);
+});
+
+// 7. INQUIRIES & STOCK/PHOTO ALERTS API
+app.MapGet("/api/inquiries", async (LastikDbContext db) =>
+{
+    var inquiries = await db.Inquiries.OrderByDescending(q => q.CreatedAt).ToListAsync();
+    return Results.Ok(inquiries);
+});
+
+app.MapGet("/api/inquiries/{id}", async (string id, LastikDbContext db) =>
+{
+    var inquiry = await db.Inquiries.FirstOrDefaultAsync(q => q.Id == id);
+    return inquiry != null ? Results.Ok(inquiry) : Results.NotFound();
+});
+
+app.MapPost("/api/inquiries", async (InquiryEntity inquiry, LastikDbContext db) =>
+{
+    if (string.IsNullOrWhiteSpace(inquiry.Id))
+    {
+        inquiry.Id = $"INQ-{Random.Shared.Next(100, 999)}";
+    }
+    if (string.IsNullOrWhiteSpace(inquiry.CreatedAt))
+    {
+        inquiry.CreatedAt = DateTime.UtcNow.ToString("o");
+    }
+    db.Inquiries.Add(inquiry);
+    await db.SaveChangesAsync();
+    return Results.Created($"/api/inquiries/{inquiry.Id}", inquiry);
+});
+
 app.Run();
 
 public record OrderRevisionDto(string? DeliveryType, string? AppointmentDate, string? TimeSlot, string? BayLift);

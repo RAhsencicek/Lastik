@@ -1,21 +1,33 @@
 # LastikPoint — Mevcut Durum ve Faz Faz Yol Haritası
 
-> **Son Güncelleme:** 5 Kasım 2026  
+> **Son Güncelleme:** 9 Kasım 2026  
 > **Sorumlu:** Mimari & Geliştirme Ekibi  
-> **Kural:** Her faz tamamlandığında bu belge güncellenir; çalışan gerçek özellikler ile planlananlar açıkça ayrılır.
+> **Kural:** Her faz tamamlandığında bu belge güncellenir; çalışan gerçek özellikler ile planlananlar açıkça ayrılır.  
+> **Detaylı Mimari & Yol Haritası:** [MASTER_PLAN_VE_YOL_HARITASI.md](MASTER_PLAN_VE_YOL_HARITASI.md)
+
+---
+
+## ⚠️ KESİN KAPSAM KURALI (MÜŞTERİ EKRANI vs. ADMİN SINIRI)
+
+> [!IMPORTANT]
+> **BU PROJEDE ŞU AN YALNIZCA MÜŞTERİ VİTRİNİ (`apps/web`) GELİŞTİRİLMEKTEDİR.**
+> 
+> * **Admin Paneli (`apps/admin`) Kapsam Dışıdır:** Şu anki çalışma diliminde admin ekranlarına **başlanmayacak**, admin arayüzü bu projenin içerisinde geliştirilmeyecektir. Admin operasyon ve yetkilendirme sayfaları daha sonra **ayrı bir proje / faz** olarak ele alınacaktır.
+> * **Ancak Müşteri Ekranı Admin'den Asla Kopuk Olamaz:** Müşteri web sitesinde üye olduğunda, stok/fiyat sorgusu yaptığında, lastik oteli sorguladığında, fotoğrafla danıştığında veya sipariş/randevu verdiğinde; üretilen tüm veriler **merkezi API ve veri sözleşmeleri** üzerinden veritabanına eksiksiz akacaktır.
+> * **Amaç:** İleride Admin projesi başlatıldığında, müşteri sitesinde **tek bir satır kod bile değiştirmeye gerek kalmadan**, tüm müşteri hareketleri, stok sorguları ve siparişler doğrudan admin paneline canlı düşecektir.
 
 ---
 
 ## 🧭 Genel Faz Planı
 
 ```text
-[FAZ 1: MÜŞTERİ VİTRİNİ VE SİPARİŞ DENEYİMİ (apps/web)] ◄◄ ŞU ANKİ ÖNCELİĞİMİZ
+[FAZ 1: MÜŞTERİ VİTRİNİ VE SİPARİŞ DENEYİMİ (apps/web)] ◄◄ ŞU ANKİ TEK GÖREVİMİZ
       │
       ▼
 [FAZ 2: MERKEZİ VERİTABANI & SİPARİŞ APİ (apps/api - PostgreSQL)]
       │
       ▼
-[FAZ 3: ADMİN OPERASYON VE YÖNETİCİ ONAY MASASI (apps/admin)]
+[FAZ 3: ADMİN OPERASYON VE YÖNETİCİ ONAY MASASI (apps/admin)] ◄◄ AYRI BİR PROJE OLARAK ELE ALINACAK
       │
       ▼
 [FAZ 4: EL TERMİNALİ VE SAHA YÜKLEME / BARKOD ONAYI]
@@ -38,28 +50,38 @@
 * [x] **Sipariş Takip & Çevrimiçi Revize (`OrderTrackingModal`):** Fiş no (`LP-2026-XXXX`) veya Plaka ile durum sorgulama, randevu günü/saati ve teslimat tercihini değiştirme.
 * [x] **Lastik Oteli Plaka & Diş Derinliği Ekranı:** 4 teker milimetre grafiği, raf konumu, değişim randevusu talebi.
 * [x] **Fotoğrafla Danışma:** Ruhsat veya lastik yanağı fotoğrafı yükleme / WhatsApp danışma.
-* [x] **Admin Bağlantı Uçları:** `contracts/orders.v1.json`, `contracts/tires-catalog.v1.json`, `contracts/hotel-storage.v1.json`.
+* [x] **Admin Bağlantı Uçları:** `contracts/orders.v1.json`, `contracts/customers.v1.json`, `contracts/inquiries.v1.json`, `contracts/tires-catalog.v1.json`, `contracts/hotel-storage.v1.json`, `contracts/appointments.v1.json`.
 
 ---
 
 ## 📦 FAZ 2: Canlı Veritabanı & Merkezi Sipariş API (`apps/api`)
-> **Durum:** 🟡 Kod Yapısı Hazır / Canlı PostgreSQL Testi Planlanıyor
+> **Durum:** 🟡 Kod Yapısı ve Uçlar Hazır / Canlı PostgreSQL Testi Planlanıyor
 
 * [x] **.NET 10 ASP.NET Core API Projesi:** `apps/api/Lastik.Api` (0 hata ile derleniyor).
-* [x] **EF Core DbContext & PostgreSQL Varlıkları:** `tires`, `tire_variants`, `hotel_records`, `appointments`, `service_logs`, `orders`, `order_items`.
+* [x] **EF Core DbContext & PostgreSQL Varlıkları:**
+  * `tires` & `tire_variants` (Katalog ve DOT stok/fiyat)
+  * `orders` & `order_items` (Siparişler ve detay satırları)
+  * `hotel_records` (Lastik oteli emanet kayıtları ve 4 teker diş derinliği)
+  * `appointments` (3 Peron montaj randevuları)
+  * `service_logs` (Plaka CRM servis geçmişi)
+  * `customers` (Müşteri ve araç eşleme kayıtları)
+  * `inquiries` (Stok uyarıları ve fotoğraflı talep kayıtları)
 * [x] **REST API Uçları:**
   * `GET /api/tires`: Lastik kataloğu listesi.
   * `POST /api/orders`: Web'den gelen siparişleri kaydetme.
   * `GET /api/orders/{orderNumber}`: Sipariş detayını çekme.
+  * `GET /api/orders/lookup`: Fiş no / Plaka / Telefon ile sipariş arama.
   * `PATCH /api/orders/{orderNumber}/revise`: Sipariş ve randevu revizyonu.
   * `GET /api/hotel/plate/{plate}`: Plakadan lastik oteli sorgulama.
+  * `POST /api/customers`: Müşteri ve araç kaydı.
+  * `POST /api/inquiries`: Fotoğraflı talep ve stok uyarısı kaydı.
 * [ ] **Docker PostgreSQL Veritabanı Ayağa Kaldırma:** `compose.yaml` ile yerel PostgreSQL контейnerini çalıştırma ve tohumlama (`seed-demo.mjs`).
 * [ ] **Web Sitemizi Canlı API'ye Bağlama:** `fetch` / Provider katmanı ile mock veriden gerçek API çağrılarına geçiş.
 
 ---
 
 ## 📦 FAZ 3: Admin Operasyon ve Yönetici Onay Masası (`apps/admin`)
-> **Durum:** 📋 Planlandı (Ayrı Proje Olarak Ele Alınacak)
+> **Durum:** 📋 Planlandı (Ayrı Bir Proje Olarak Ele Alınacak)
 
 * [ ] **Yönetici Sipariş Havuzu:** Web sitesinden gelen yeni siparişleri anlık bildirimle görme.
 * [ ] **Cari Kartlar & Onay Kilidi:** Müşteriye bağlanan iş emrinin kilitlenmesi, yanlış hesaba çıkışın önlenmesi.

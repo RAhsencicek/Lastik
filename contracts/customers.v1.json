@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "version": "1.0.0",
+  "name": "customers",
+  "updatedAt": "2026-11-09T10:45:00Z",
+  "customers": [
+    {
+      "id": "CUST-101",
+      "fullName": "Mehmet Akın",
+      "phone": "0532 999 88 77",
+      "email": "mehmet.akin@example.com",
+      "vehicles": [
+        {
+          "plateNumber": "34 LP 2026",
+          "brand": "Volkswagen",
+          "model": "Golf 8",
+          "year": 2023,
+          "recommendedTireSize": "205/55 R16"
+        }
+      ],
+      "registeredAt": "2026-11-05T11:00:00Z"
+    },
+    {
+      "id": "CUST-102",
+      "fullName": "Ahmet Yılmaz",
+      "phone": "0532 555 45 67",
+      "email": "ahmet.yilmaz@example.com",
+      "vehicles": [
+        {
+          "plateNumber": "34 ABC 789",
+          "brand": "Volkswagen",
+          "model": "Passat B8",
+          "year": 2020,
+          "recommendedTireSize": "205/55 R16"
+        }
+      ],
+      "registeredAt": "2026-11-04T09:30:00Z"
+    }
+  ]
+}
