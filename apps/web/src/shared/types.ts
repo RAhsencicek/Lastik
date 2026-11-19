@@ -68,14 +68,27 @@ export interface ServiceItem {
 }
 
 export interface CartItem {
-  product: TireProduct;
-  selectedDot: number;
+  id?: string;
+  itemType?: 'tire' | 'service';
+  product?: TireProduct;
+  selectedDot?: number;
   quantity: number;
-  withAssembly: boolean;
-  assemblyPricePerTire: number;
+  withAssembly?: boolean;
+  assemblyPricePerTire?: number;
+  service?: ServiceItem;
 }
 
 export type AppointmentStatus = 'pending' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled';
+export type WaitingPreference = 'waiting_at_lounge' | 'drop_and_leave';
+export type InvoiceType = 'individual' | 'corporate';
+
+export interface AdditionalServices {
+  newValves?: boolean;    // 4 Tekerlek Yeni Sibop Takımı (+100 ₺)
+  nitrogenFill?: boolean; // 4 Tekerlek Nitrojen Gazı Dolumu (+200 ₺)
+  hotelStorage?: boolean; // Çıkan Lastikler İçin Lastik Oteli (+500 ₺ / Sezonluk)
+  ecoDisposal?: boolean;  // Eski Lastiklerin Çevreye Duyarlı Bertarafı (Ücretsiz)
+  freeCheckup?: boolean;  // Ücretsiz 12 Nokta Güvenlik Kontrolü (Akü, Fren Balatası, Ön Takım - 0 ₺)
+}
 
 export interface Appointment {
   id: string;
@@ -91,6 +104,8 @@ export interface Appointment {
   notes?: string;
   totalAmount: number;
   isHotelCustomer?: boolean;
+  waitingPreference?: WaitingPreference;
+  customerNotes?: string;
 }
 
 export interface TreadDepthRecord {
@@ -144,6 +159,34 @@ export interface ServiceLog {
   notes: string;
 }
 
+// Warranty & Arıza Talep Modelleri (Brifing Bölüm 6)
+export type WarrantyIssueType =
+  | 'sidewall_bubble'       // Yanakta Balon / Kabarma
+  | 'tread_separation'     // Taban Ayrılması / Çatlak
+  | 'excessive_vibration'  // Yüksek Hızda Aşırı Titreme / Balans Tutmama
+  | 'air_leakage'          // Hava Kaçağı / Sibop Bölgesi
+  | 'other';               // Diğer Şikayetler
+
+export type WarrantyClaimStatus = 'pending_review' | 'under_lab_inspection' | 'approved' | 'rejected';
+
+export interface WarrantyClaim {
+  id: string; // e.g. "LP-GAR-8412"
+  createdAt: string;
+  plateNumber: string;
+  orderNumber?: string;
+  customerName: string;
+  customerPhone: string;
+  tireBrand: string;
+  tirePattern: string;
+  tireSize?: string;
+  dotYear?: number;
+  issueType: WarrantyIssueType;
+  description: string;
+  photoUrl?: string;
+  status: WarrantyClaimStatus;
+  technicianNotes?: string;
+}
+
 export interface Customer {
   id: string;
   fullName: string;
@@ -171,12 +214,13 @@ export interface OrderItemRecord {
   productId: string;
   brand: string;
   patternName: string;
-  dotYear: number;
-  size: string;
+  dotYear?: number;
+  size?: string;
   quantity: number;
   unitPrice: number;
-  withAssembly: boolean;
-  assemblyPricePerTire: number;
+  withAssembly?: boolean;
+  assemblyPricePerTire?: number;
+  itemType?: 'tire' | 'service';
 }
 
 export interface OrderRecord {
@@ -190,6 +234,16 @@ export interface OrderRecord {
   appointmentDate?: string;
   timeSlot?: string;
   bayLift?: string;
+  waitingPreference?: WaitingPreference;
+  customerComplaintNotes?: string;
+  invoiceType?: InvoiceType;
+  taxOffice?: string;
+  taxNumber?: string;
+  companyName?: string;
+  individualIdNumber?: string;
+  additionalServices?: AdditionalServices;
+  communicationConsent?: boolean;
+  preferredChannel?: 'whatsapp' | 'sms' | 'both';
   items: OrderItemRecord[];
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;

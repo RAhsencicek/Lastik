@@ -23,6 +23,10 @@ dist-ssr
 *.sln
 *.sw?
 
+# Archives & Build Cache
+*.zip
+*.tsbuildinfo
+
 # .NET
 bin/
 obj/

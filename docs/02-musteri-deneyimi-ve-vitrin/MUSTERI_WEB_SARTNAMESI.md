@@ -100,9 +100,19 @@ Petlas kurumsal web sitesi standardında üst kategori ayrımı:
 ## 5. Modül 4: Sepet, Teslimat Tercihi & Çift Kanallı Ödeme (`CartCheckoutModal`)
 
 ### 5.1 Çok Adımlı Satın Alma Akışı
-* **Adım 1 (Sepet İnceleme):** Ürün adedi artırma/azaltma, montaj işçiliği toggle, ara toplam ve genel toplam.
-* **Adım 2 (Teslimat, Randevu ve Ödeme Formu):** Müşteri ve araç bilgileri, montaj tarihi, ödeme seçimi.
-* **Adım 3 (Başarılı Sipariş & Dijital Fiş):** Rezervasyon onay fişi, sipariş numarası ve takip yönlendirmesi.
+* **Adım 1 (Sepet İnceleme & Ek Hizmetler):**
+  - Ürün adedi artırma/azaltma, montaj işçiliği toggle (+150 ₺/adet).
+  - **Tamamlayıcı Ek Hizmetler (Cross-sell):**
+    * 4 Tekerlek Yeni Çelik/Kauçuk Sibop Takımı (+100 ₺)
+    * 4 Tekerlek Nitrojen Gazı Dolumu (+200 ₺)
+  - Ara toplam, ek hizmetler ve genel toplam hesabı.
+* **Adım 2 (Teslimat, Randevu ve Fatura Formu):**
+  - Müşteri ve araç bilgileri (Ad soyad, telefon, plaka, araç marka/model).
+  - **Fatura Türü:** Bireysel (TCKN) veya Kurumsal (Firma Ünvanı, Vergi Dairesi, VKN).
+  - **Randevu Bekleme Tercihi:** Atölye salonunda bekleme (Hızlı ekspres servis) veya Aracı bırakıp gün içinde alma.
+  - **Müşteri Şikayet & Usta Notu:** Direksiyon titremesi, rot ayarı veya balansa dair şikayet notu.
+  - **İletişim İzinleri (KVKK):** Randevu teyidi ve sezonluk hatırlatma SMS/WhatsApp onayı.
+* **Adım 3 (Başarılı Sipariş & Dijital Fiş):** Rezervasyon onay fişi, Google Takvim, WhatsApp paylaşım ve yazdırma/PDF desteği.
 
 ### 5.2 Teslimat ve Montaj Seçenekleri
 1. **Serviste Randevulu Montaj:**
@@ -176,7 +186,48 @@ Petlas kurumsal web sitesi standardında üst kategori ayrımı:
 
 ---
 
-## 9. Gelecekteki Admin ve Netsim İçin Bırakılan Bağlantı Uçları
+## 9. Modül 8: Araç Dijital Servis Karnesi & Zaman Tüneli (`VehicleServiceHistoryModal`)
+
+### 9.1 Plaka Bazlı Kronolojik Bakım Kayıtları (Brifing Bölüm 4)
+* Müşteri plakasını girerek aracına daha önce yapılan tüm işlemleri (lastik montajı, balans, rot, sibop değişimi, lastik oteli giriş-çıkışları) dijital bakım karnesi (pasaport) olarak inceleyebilir.
+* Zaman tüneli (Timeline): İşlem tarihi, kilometre (`km`), yapılan işlemler listesi, takılan lastik DOT yılı, sorumlu teknisyen usta adı ve usta tavsiye notları.
+* "Karnemi Yazdır / PDF İndir" butonu ile resmi servis karnesi dökümü.
+
+---
+
+## 10. Modül 9: Garanti Sorgulama & Kusur İnceleme Masası (`WarrantyClaimModal`)
+
+### 10.1 Petlas 2 Yıl Distribütör Garantisi Sorgulama (Brifing Bölüm 6)
+* Müşteri plaka veya sipariş fiş numarasıyla 2 yıllık üretici garantisinin kalan gün sayısını, başlangıç ve bitiş tarihlerini anında sorgular.
+
+### 10.2 Fotoğraflı Garanti / Arıza İnceleme Talebi
+* Fabrikasyon kusurlar (yanakta balon yapma/kabarma, taban ayrılması, yüksek hızda aşırı titreme/balans tutmama, hava kaçağı) için fotoğraflı talep formu.
+* Başvuru yapıldığında otomatik takip kodu (`LP-GAR-XXXX`) üretilir ve `contracts/inquiries.v1.json` sözleşmesine işlenir.
+* Tek tıkla WhatsApp teknik servisine fotoğraf ve talep numarası iletme imkânı.
+
+---
+
+## 11. Modül 10: Lastik Karşılaştırma Masası (`TireComparisonModal`)
+
+### 11.1 Yan Yana Teknik & Fiyat Kıyaslama
+* Ziyaretçinin iki model arasında kararsız kalması durumunda AB Etiketi, yuvarlanma sesi dB, ıslak zemin fren mesafesi, 3PMSF ağır kış sertifikası, EV-Ready elektrikli araç desteği ve XL yük takviyesini yan yana sütunlar halinde karşılaştırır.
+* DOT 2026 ve 2025 fiyat farkını ve stok durumunu doğrudan gösterir.
+* Kıyaslanan lastiğin detay sayfasına tek tıkla geçiş imkânı sunar.
+
+---
+
+## 12. Modül 11: Canlı Harita & Navigasyon Yol Tarifi Entegrasyonu
+
+### 12.1 Çoklu Navigasyon Desteği
+* Sipariş başarı fişinde (`CartCheckoutModal` Step 3) ve `OrderTrackingModal` ekranında müşteriye tek tıkla peron kapısına rota çizme imkanı tanır:
+  * Google Haritalar (`https://www.google.com/maps/dir/?api=1&destination=...`)
+  * Apple Haritalar (`https://maps.apple.com/?daddr=...`)
+  * Yandex Navigasyon (`yandexnavi://build_route_on_map?...` & web fallback)
+* Atölyenin 3 liftli montaj peronuna giriş krokisi ve "Randevunuzdan 10 dakika önce gelmeniz yeterlidir" uyarısı ile randevu kaçırmayı önler.
+
+---
+
+## 13. Gelecekteki Admin ve Netsim İçin Bırakılan Bağlantı Uçları
 
 Müşteri ekranının ürettiği tüm veriler, yarın açılacak Admin ve Netsim projeleriyle %100 uyumlu sözleşmelere bağlanmıştır:
 
@@ -187,16 +238,28 @@ Müşteri ekranının ürettiği tüm veriler, yarın açılacak Admin ve Netsim
 | **Randevular** | `contracts/appointments.v1.json` | `POST /api/appointments` | `Servis İş Emri` |
 | **Lastik Oteli** | `contracts/hotel-storage.v1.json` | `GET /api/hotel/plate/{plaka}` | `Emanet Depo Kartı` |
 | **Ürün & DOT** | `contracts/tires-catalog.v1.json` | `GET /api/tires` | `Netsim Stok Kartı & Varyant` |
+| **Talepler & Garanti** | `contracts/inquiries.v1.json` | `POST /api/inquiries` | `CRM Talep / Şikayet Kartı` |
 
 ---
 
-## 10. Kabul ve Doğrulama Kriterleri (Definition of Done)
+## 14. Kabul ve Doğrulama Kriterleri (Definition of Done)
 
 * [x] Tüm ebat ve araç aramaları doğru filtreyle kataloğu açar.
 * [x] DOT yılı değiştiğinde fiyat ve stok anlık güncellenir.
 * [x] Hem online kartla hem atölyede ödeme seçeneğiyle sipariş tamamlanabilir.
-* [x] Sipariş tamamlandığında dinamik fiş numarası üretilir ve sipariş listesine işlenir.
+* [x] Kurumsal / Şirket faturası (VKN, Vergi Dairesi) seçilebilir.
+* [x] Atölye bekleme tercihi (Salonda bekleme vs Aracı bırakma) ve usta şikayet notu kaydedilir.
+* [x] Sepette 4x sibop takımı ve 4x nitrojen dolumu cross-sell olarak eklenebilir.
+* [x] Sipariş tamamlandığında dinamik fiş numarası ve Peron Giriş QR Kodu üretilir.
 * [x] Müşteri fiş numarası veya plakayla siparişini takip edebilir ve randevusunu revize edebilir.
+* [x] Plaka ile Araç Dijital Servis Karnesi zaman tüneli sorgulanabilir ve yazdırılabilir.
+* [x] Garanti süresi sorgulanabilir ve fotoğraflı kusur/arıza inceleme talebi (`LP-GAR-XXXX`) açılabilir.
 * [x] Lastik otelinde 4 teker diş derinliği grafiği doğru renklerle gösterilir.
+* [x] Otelde aşınmış lastik tespit edildiğinde (<4.0 mm) doğrudan yeni lastik önerilir ve sepete eklenebilir.
+* [x] Yeni lastik alımında çıkan lastikler için lastik oteli (+500 ₺) veya ücretsiz bertaraf seçilebilir.
+* [x] Ürün detayında 2 ve 4 adet hızlı seçim butonları ve 4 adette ücretsiz rot/balans hediye rozeti gösterilir.
+* [x] İki lastik modeli yan yana AB etiketi, dB ve fiyat parametreleriyle karşılaştırılabilir (`TireComparisonModal`).
+* [x] Ürün detayında doğrulanmış araç bazlı sürücü deneyimleri ve faydalı buldum oylaması yer alır.
+* [x] Sipariş fişi ve takip ekranında Google, Apple ve Yandex canlı navigasyon yol tarifi bağlantıları çalışır.
 * [x] Fotoğrafla danışma WhatsApp hattına parametrik mesaj üretir.
 * [x] `npm run build` komutu 0 hata ile çalışır.

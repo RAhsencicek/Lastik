@@ -14,7 +14,9 @@ import {
   Sparkles,
   Car
 } from 'lucide-react';
-import { TireHotelRecord } from '../../shared/types';
+import { TireHotelRecord, TireProduct } from '../../shared/types';
+import { formatPlate } from '../../shared/utils/formatters';
+import { lookupHotelRecord } from '../../services/apiService';
 
 interface TireHotelQueryModalProps {
   isOpen: boolean;
@@ -22,6 +24,8 @@ interface TireHotelQueryModalProps {
   hotelRecords: TireHotelRecord[];
   initialPlate?: string;
   onBookAppointment: (plateNumber: string) => void;
+  availableProducts?: TireProduct[];
+  onSelectNewTire?: (product: TireProduct, dotYear: number, quantity: number) => void;
 }
 
 export const TireHotelQueryModal: React.FC<TireHotelQueryModalProps> = ({
@@ -29,7 +33,9 @@ export const TireHotelQueryModal: React.FC<TireHotelQueryModalProps> = ({
   onClose,
   hotelRecords,
   initialPlate = '',
-  onBookAppointment
+  onBookAppointment,
+  availableProducts = [],
+  onSelectNewTire
 }) => {
   // Input fields for customer
   const [plateInput, setPlateInput] = useState<string>(initialPlate || '');
@@ -40,12 +46,32 @@ export const TireHotelQueryModal: React.FC<TireHotelQueryModalProps> = ({
   const [foundRecord, setFoundRecord] = useState<TireHotelRecord | null>(null);
   const [hasSearched, setHasSearched] = useState<boolean>(false);
 
-  // Sync initialPlate when opened
+  // Ebat eşleştirme: Örn "205/55 R16"
+  const sizeParts = foundRecord?.tireSize.match(/(\d+)\/(\d+)\s*R(\d+)/);
+  const matchedWidth = sizeParts ? Number(sizeParts[1]) : 205;
+  const matchedRatio = sizeParts ? Number(sizeParts[2]) : 55;
+  const matchedRim = sizeParts ? Number(sizeParts[3]) : 16;
+
+  const recommendedTire = availableProducts.find(
+    (p) => p.width === matchedWidth && p.ratio === matchedRatio && p.rimDiameter === matchedRim
+  ) || availableProducts[0];
+
+  const isCriticalTread = Boolean(
+    foundRecord && (
+      foundRecord.treadDepthMm.frontLeft < 4.0 ||
+      foundRecord.treadDepthMm.frontRight < 4.0 ||
+      foundRecord.treadDepthMm.rearLeft < 4.0 ||
+      foundRecord.treadDepthMm.rearRight < 4.0 ||
+      foundRecord.conditionNotes.toLowerCase().includes('değişim')
+    )
+  );
   useEffect(() => {
-    if (initialPlate) {
-      setPlateInput(initialPlate);
-      // Auto find if provided from hero
-      const clean = initialPlate.replace(/\s+/g, '').toUpperCase();
+    const savedPlate = typeof window !== 'undefined' ? localStorage.getItem('lp_plate_number') : '';
+    const targetPlate = initialPlate || savedPlate || '';
+    if (targetPlate) {
+      setPlateInput(targetPlate);
+      // Auto find if provided from hero or saved plate
+      const clean = targetPlate.replace(/\s+/g, '').toUpperCase();
       const rec = hotelRecords.find((r) => r.plateNumber.replace(/\s+/g, '').toUpperCase() === clean);
       if (rec) {
         setFoundRecord(rec);
@@ -60,34 +86,21 @@ export const TireHotelQueryModal: React.FC<TireHotelQueryModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
+  const handleSearchSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanSearch = plateInput.replace(/\s+/g, '').toUpperCase();
     const cleanPhone = phoneInput.replace(/\D/g, '');
-
-    const record = hotelRecords.find((r) => {
-      const matchPlate = r.plateNumber.replace(/\s+/g, '').toUpperCase() === cleanSearch;
-      if (!matchPlate) return false;
-      // If phone entered, match last 4 digits
-      if (cleanPhone.length >= 4) {
-        const last4 = cleanPhone.slice(-4);
-        const recordPhoneClean = r.customerPhone.replace(/\D/g, '');
-        return recordPhoneClean.endsWith(last4);
-      }
-      return true;
-    });
+    const record = await lookupHotelRecord(plateInput, cleanPhone, hotelRecords);
 
     setFoundRecord(record || null);
     setHasSearched(true);
     setStep('result');
   };
 
-  const handleQuickSelectPlate = (samplePlate: string) => {
+  const handleQuickSelectPlate = async (samplePlate: string) => {
     setPlateInput(samplePlate);
     setPhoneInput('4567');
-    const clean = samplePlate.replace(/\s+/g, '').toUpperCase();
-    const rec = hotelRecords.find((r) => r.plateNumber.replace(/\s+/g, '').toUpperCase() === clean);
-    setFoundRecord(rec || null);
+    const record = await lookupHotelRecord(samplePlate, '4567', hotelRecords);
+    setFoundRecord(record || null);
     setHasSearched(true);
     setStep('result');
   };
@@ -209,7 +222,7 @@ export const TireHotelQueryModal: React.FC<TireHotelQueryModalProps> = ({
                     type="text"
                     required
                     value={plateInput}
-                    onChange={(e) => setPlateInput(e.target.value.toUpperCase())}
+                    onChange={(e) => setPlateInput(formatPlate(e.target.value))}
                     placeholder="34 ABC 789"
                     className="w-full bg-white border-2 border-slate-300 rounded-2xl pl-16 pr-4 py-3 text-base text-slate-900 font-mono font-black tracking-widest uppercase focus:outline-none focus:border-red-600 shadow-xs"
                   />
@@ -369,6 +382,67 @@ export const TireHotelQueryModal: React.FC<TireHotelQueryModalProps> = ({
                     </div>
                   </div>
 
+                  {/* Akıllı Lastik Önerisi & Tek Tıkla Satış (Faz 3.1) */}
+                  {isCriticalTread && recommendedTire && (
+                    <div className="bg-gradient-to-br from-red-50 via-amber-50/40 to-white p-4 sm:p-5 rounded-2xl border-2 border-red-200 space-y-3 shadow-xs animate-in fade-in">
+                      <div className="flex items-center gap-2">
+                        <span className="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse" />
+                        <span className="text-xs font-black text-red-700 uppercase tracking-wider">
+                          ⚠️ Kritik Aşınma Uyarısı — Tavsiye Edilen Yeni Lastik
+                        </span>
+                      </div>
+
+                      <p className="text-xs text-slate-700 font-medium leading-relaxed">
+                        Emanetteki lastiklerinizin diş derinliği güvenli sürüş sınırının altına inmiştir. Araca takılmadan önce <strong>{foundRecord.tireSize}</strong> ebadında yeni lastik takımı takılması tavsiye edilir.
+                      </p>
+
+                      {/* Mini Product Card */}
+                      <div className="bg-white p-3.5 rounded-xl border border-red-100 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={recommendedTire.imageUrl}
+                            alt={recommendedTire.patternName}
+                            className="w-14 h-14 object-contain rounded-xl bg-slate-50 p-1 border border-slate-200 shrink-0"
+                          />
+                          <div>
+                            <span className="text-[10px] font-extrabold text-red-600 uppercase tracking-wider block">
+                              {recommendedTire.brand} (Tam Ebat Uyumlu)
+                            </span>
+                            <h5 className="text-xs font-black text-slate-900">
+                              {recommendedTire.patternName}
+                            </h5>
+                            <span className="text-[11px] text-slate-500 font-mono font-bold">
+                              DOT {recommendedTire.variants[0]?.dotYear || 2026} • {foundRecord.tireSize}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+                          <div className="text-right">
+                            <span className="text-[10px] font-bold text-slate-400 block">4 Adet Takım</span>
+                            <span className="text-base font-black text-red-600 font-mono">
+                              {((recommendedTire.variants[0]?.price || 2350) * 4).toLocaleString('tr-TR')} ₺
+                            </span>
+                          </div>
+
+                          {onSelectNewTire && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onClose();
+                                onSelectNewTire(recommendedTire, recommendedTire.variants[0]?.dotYear || 2026, 4);
+                              }}
+                              className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-emerald-700/20 transition-all active:scale-98 cursor-pointer"
+                            >
+                              <span>4 Adet Sepete Ekle</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Intake & Return Dates */}
                   <div className="flex items-center justify-between text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 font-medium">
                     <div className="flex items-center gap-2">
@@ -413,23 +487,37 @@ export const TireHotelQueryModal: React.FC<TireHotelQueryModalProps> = ({
               )}
             </div>
 
-            {/* Footer */}
+            {/* Footer - Montaj vs Bagaja Teslim (Brifing Bölüm 6: 15.10 Tam Teslim) */}
             {foundRecord && (
               <div className="p-5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
                 <span className="text-xs text-slate-500 font-medium">
                   Emanet No: <strong className="font-mono text-slate-900">{foundRecord.id}</strong>
                 </span>
 
-                <button
-                  onClick={() => {
-                    onClose();
-                    onBookAppointment(foundRecord.plateNumber);
-                  }}
-                  className="w-full sm:w-auto px-6 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-red-600/20 transition-all active:scale-98"
-                >
-                  <span>Sezonluk Değişim / Montaj Randevusu Al</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onBookAppointment(foundRecord.plateNumber);
+                    }}
+                    className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs flex items-center justify-center gap-1.5 transition-all"
+                  >
+                    <span>Montajsız Bagajda Teslim Al</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onBookAppointment(foundRecord.plateNumber);
+                    }}
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-red-600/20 transition-all active:scale-98"
+                  >
+                    <span>Montaj Randevusu Al</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             )}
           </>

@@ -10,7 +10,8 @@ import {
   Camera,
   Clock,
   Car,
-  Package
+  Package,
+  FileSpreadsheet
 } from 'lucide-react';
 import { CartItem } from '../types';
 
@@ -21,6 +22,8 @@ interface NavbarProps {
   onOpenPhotoConsult: () => void;
   onOpenAppointment: () => void;
   onOpenOrderTracking: () => void;
+  onOpenServiceHistory: () => void;
+  onOpenWarranty: () => void;
   onNavigateSection: (sectionId: string) => void;
 }
 
@@ -31,6 +34,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenPhotoConsult,
   onOpenAppointment,
   onOpenOrderTracking,
+  onOpenServiceHistory,
+  onOpenWarranty,
   onNavigateSection
 }) => {
   const totalItemsCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
@@ -146,6 +151,24 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <Package className="w-4 h-4 text-slate-500" />
               <span>Sipariş & Randevu Takip</span>
+            </button>
+
+            <button
+              onClick={onOpenServiceHistory}
+              className="px-3 py-2 hover:text-blue-600 hover:bg-slate-50 rounded-lg transition-colors flex items-center gap-1.5 text-slate-700"
+              title="Plaka Bazlı Araç Servis Geçmişi (CRM)"
+            >
+              <FileSpreadsheet className="w-4 h-4 text-blue-600" />
+              <span>Servis Karnesi</span>
+            </button>
+
+            <button
+              onClick={onOpenWarranty}
+              className="px-3 py-2 hover:text-amber-600 hover:bg-slate-50 rounded-lg transition-colors flex items-center gap-1.5 text-slate-700"
+              title="Petlas 2 Yıl Garanti & Arıza Masası"
+            >
+              <ShieldCheck className="w-4 h-4 text-amber-600" />
+              <span>Garanti & Arıza</span>
             </button>
           </nav>
 

@@ -5,7 +5,8 @@ import {
   Appointment,
   ServiceLog,
   AutomationCampaign,
-  OrderRecord
+  OrderRecord,
+  WarrantyClaim
 } from '../shared/types';
 
 // Direct Vite Asset Imports (guarantees images always load without broken links)
@@ -503,7 +504,87 @@ export const MOCK_APPOINTMENTS: Appointment[] = [
   }
 ];
 
-export const MOCK_SERVICE_LOGS: ServiceLog[] = [];
+export const MOCK_SERVICE_LOGS: ServiceLog[] = [
+  {
+    id: 'LOG-301',
+    date: '05.11.2026',
+    plateNumber: '34 LP 2026',
+    operationsPerformed: [
+      '4 Adet Petlas SnowMaster W651 Montajı',
+      '4 Tekerlek Dinamik Balans Ayarı',
+      '4x Yeni Kauçuk Sibop Yenileme',
+      'Rot Kontrolü ve Ön Düzen Testi'
+    ],
+    tiresMounted: 'Petlas SnowMaster W651 205/55 R16',
+    dotYear: 2026,
+    mileage: 42150,
+    technician: 'Selim Usta (Baş Teknisyen)',
+    totalAmount: 10000,
+    notes: 'Kullanıcının 110 km/s hızdaki hafif direksiyon titremesi giderildi. Balans değerleri 0/0 sıfırlandı.'
+  },
+  {
+    id: 'LOG-240',
+    date: '15.04.2026',
+    plateNumber: '34 LP 2026',
+    operationsPerformed: [
+      'Ön - Arka Çapraz Lastik Rotasyonu',
+      'Hava Basınç Kalibrasyonu',
+      '4 Tekerlek Nitrojen Gazı Basılması'
+    ],
+    mileage: 35800,
+    technician: 'Selim Usta (Baş Teknisyen)',
+    totalAmount: 350,
+    notes: 'Mevsim geçişi ön-arka aşınma dengelemesi yapıldı.'
+  },
+  {
+    id: 'LOG-182',
+    date: '10.11.2025',
+    plateNumber: '34 LP 2026',
+    operationsPerformed: [
+      'Yazlık Lastiklerin Sökümü',
+      'Lastik Oteline Kabul (Raf: RAF-B2-14)',
+      '4 Teker Diş Derinliği Ölçümü (Ortalama: 6.9 mm)'
+    ],
+    mileage: 28400,
+    technician: 'Mehmet Usta',
+    totalAmount: 600,
+    notes: 'Kışlık lastikler takıldı, yazlık lastikler temizlenip iklimlendirmeli otele kaldırıldı.'
+  },
+  {
+    id: 'LOG-102',
+    date: '04.11.2026',
+    plateNumber: '34 ABC 789',
+    operationsPerformed: [
+      'Lastik Oteli Çıkış ve Barkod Doğrulama',
+      'Sezonluk Kışlık Montajı',
+      'Hassas Balans'
+    ],
+    mileage: 68200,
+    technician: 'Mehmet Usta',
+    totalAmount: 600,
+    notes: 'Ön lastiklerin diş derinliği 3.8 mm ölçülmüş olup değişim tavsiye edildi.'
+  }
+];
+
+export const MOCK_WARRANTY_CLAIMS: WarrantyClaim[] = [
+  {
+    id: 'LP-GAR-8412',
+    createdAt: '08.11.2026 16:00',
+    plateNumber: '34 LP 2026',
+    orderNumber: 'LP-2026-9812',
+    customerName: 'Mehmet Akın',
+    customerPhone: '0532 999 88 77',
+    tireBrand: 'Petlas',
+    tirePattern: 'SnowMaster W651',
+    tireSize: '205/55 R16',
+    dotYear: 2026,
+    issueType: 'sidewall_bubble',
+    description: 'Ön sağ lastik yanağında çukura girmeden sonra hafif kabarma fark edildi.',
+    status: 'pending_review',
+    technicianNotes: 'Talep alındı. Yetkili eksper usta incelemesi için randevu planlanıyor.'
+  }
+];
+
 export const MOCK_CAMPAIGNS: AutomationCampaign[] = [];
 
 export const VEHICLE_MAKES_DATA: Record<string, { models: string[]; commonSizes: string[] }> = {
@@ -550,6 +631,14 @@ export const MOCK_ORDERS: OrderRecord[] = [
     plateNumber: '34 LP 2026',
     carModel: 'Volkswagen Golf 8 (2023)',
     deliveryType: 'workshop',
+    waitingPreference: 'waiting_at_lounge',
+    customerComplaintNotes: '110 km/s hızda hafif direksiyon titremesi var, balans kontrolü rica edildi.',
+    invoiceType: 'individual',
+    additionalServices: {
+      newValves: true,
+      nitrogenFill: false
+    },
+    communicationConsent: true,
     appointmentDate: '2026-11-05',
     timeSlot: '11:00 - 11:45',
     bayLift: 'Lift 1 (Hızlı Montaj Peronu)',

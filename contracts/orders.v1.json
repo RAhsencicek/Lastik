@@ -16,6 +16,21 @@
         "carModel": "Volkswagen Golf 8 (2023)"
       },
       "deliveryType": "workshop",
+      "waitingPreference": "waiting_at_lounge",
+      "customerComplaintNotes": "110 km/s hızda hafif direksiyon titremesi var, ön balanslara ekstra dikkat edilmesini rica ederim.",
+      "invoice": {
+        "type": "individual",
+        "individualIdNumber": "12345678901"
+      },
+      "additionalServices": {
+        "newValves": true,
+        "nitrogenFill": false,
+        "hotelStorage": true,
+        "ecoDisposal": false,
+        "freeCheckup": true
+      },
+      "communicationConsent": true,
+      "preferredChannel": "whatsapp",
       "appointment": {
         "date": "2026-11-05",
         "timeSlot": "11:00 - 11:45",

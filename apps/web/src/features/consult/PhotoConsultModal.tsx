@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   FileText
 } from 'lucide-react';
+import { sendInquiry } from '../../services/apiService';
 
 interface PhotoConsultModalProps {
   isOpen: boolean;
@@ -30,17 +31,12 @@ export const PhotoConsultModal: React.FC<PhotoConsultModalProps> = ({
 
   const handleSendConsult = () => {
     // Canlı API varsa admin tarafındaki talep havuzuna düşmesi için kaydet
-    fetch('http://localhost:5180/api/inquiries', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        type: 'photo_consult',
-        customerPhone: '0532 999 88 77',
-        photoType,
-        notes: userNote || 'Fotoğraflı usta danışma talebi',
-        status: 'pending_review'
-      })
-    }).catch(() => {});
+    sendInquiry({
+      type: 'photo_consult',
+      customerPhone: '0532 999 88 77',
+      photoType,
+      notes: userNote || 'Fotoğraflı usta danışma talebi'
+    });
     onClose();
   };
 

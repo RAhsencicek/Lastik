@@ -26,6 +26,7 @@ Bu dizin, LastikPoint lastik seçim, randevu ve servis platformunun tüm mimari 
 * 🚀 **[00-devir-rehberi/DEVIR_REHBERI.md](00-devir-rehberi/DEVIR_REHBERI.md) = "Proje Bugün Ne Durumda ve Nasıl Devralınır?"** (Ana Devir Merkezi)
 * 📊 **[00-devir-rehberi/DURUM_VE_YOL_HARITASI.md](00-devir-rehberi/DURUM_VE_YOL_HARITASI.md) = "Faz Faz Yol Haritası & Canlı Durum"** (Neler Yapıldı, Sırada Ne Var?)
 * 🌐 **[02-musteri-deneyimi-ve-vitrin/MUSTERI_WEB_SARTNAMESI.md](02-musteri-deneyimi-ve-vitrin/MUSTERI_WEB_SARTNAMESI.md) = "Müşteri Web Sitesi Şartnamesi (A'dan Z'ye)"** (Vitrinin tüm kural ve ekran şartnamesi)
+* 📋 **[02-musteri-deneyimi-ve-vitrin/WEB_GELISTIRME_PLANI.md](02-musteri-deneyimi-ve-vitrin/WEB_GELISTIRME_PLANI.md) = "Müşteri Vitrini Adım Adım Geliştirme Planı"** (Web vitrini operasyonel geliştirme reçetesi)
 * 🏛️ **[01-mimari-ve-altyapi/TEKNIK_MIMARI.md](01-mimari-ve-altyapi/TEKNIK_MIMARI.md) = "Teknik Mimari ve Şemalar"** (Monorepo, .NET 10 API, PostgreSQL şemaları ve React Router yapısı)
 
 ---

@@ -225,6 +225,12 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                   <span>Lastikleri Listele ({width}/{ratio} R{rim})</span>
                 </button>
               </div>
+
+              {/* Staggered Setup Tip (Brifing Bölüm 2: Ön/Arka Lastik Ölçüleri) */}
+              <div className="pt-2 text-[11px] text-slate-500 font-medium flex items-center gap-1.5">
+                <span className="font-bold text-slate-700">💡 Çift Ebat Bilgisi:</span>
+                <span>Aracınızın ön ve arka lastik ölçüleri farklıysa sepetinize 2 adet ön, 2 adet arka lastik ekleyerek tek randevuda montaj yaptırabilirsiniz.</span>
+              </div>
             </form>
           )}
 

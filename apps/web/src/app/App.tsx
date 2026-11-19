@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Routes, Route, useNavigate, useParams, Navigate } from 'react-router';
 import {
   MOCK_TIRES,
@@ -6,6 +6,11 @@ import {
   MOCK_TIRE_HOTEL_RECORDS,
   MOCK_ORDERS
 } from '../data/mockData';
+import {
+  fetchTires,
+  saveOrderToApi,
+  reviseOrderInApi
+} from '../services/apiService';
 import {
   TireProduct,
   CartItem,
@@ -25,6 +30,9 @@ import { TireHotelQueryModal } from '../features/hotel/TireHotelQueryModal';
 import { PhotoConsultModal } from '../features/consult/PhotoConsultModal';
 import { CartCheckoutModal } from '../features/cart/CartCheckoutModal';
 import { OrderTrackingModal } from '../features/orders/OrderTrackingModal';
+import { VehicleServiceHistoryModal } from '../features/history/VehicleServiceHistoryModal';
+import { WarrantyClaimModal } from '../features/warranty/WarrantyClaimModal';
+import { TireComparisonModal } from '../features/comparison/TireComparisonModal';
 import { ServicesSection } from '../features/services/ServicesSection';
 import { Sparkles, ArrowRight } from 'lucide-react';
 
@@ -32,9 +40,18 @@ export default function App() {
   const navigate = useNavigate();
 
   // Core Data
-  const [products] = useState<TireProduct[]>(MOCK_TIRES);
+  const [products, setProducts] = useState<TireProduct[]>(MOCK_TIRES);
   const [hotelRecords] = useState<TireHotelRecord[]>(MOCK_TIRE_HOTEL_RECORDS);
   const [orders, setOrders] = useState<OrderRecord[]>(MOCK_ORDERS);
+
+  // Canlı API'den katalog çekme (Fallback korumalı)
+  useEffect(() => {
+    fetchTires().then((liveTires) => {
+      if (liveTires && liveTires.length > 0) {
+        setProducts(liveTires);
+      }
+    });
+  }, []);
 
   // Cart State
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
@@ -44,6 +61,11 @@ export default function App() {
   const [isPhotoConsultOpen, setIsPhotoConsultOpen] = useState<boolean>(false);
   const [isHotelModalOpen, setIsHotelModalOpen] = useState<boolean>(false);
   const [isOrderTrackingOpen, setIsOrderTrackingOpen] = useState<boolean>(false);
+  const [isServiceHistoryOpen, setIsServiceHistoryOpen] = useState<boolean>(false);
+  const [isWarrantyOpen, setIsWarrantyOpen] = useState<boolean>(false);
+  const [isComparisonOpen, setIsComparisonOpen] = useState<boolean>(false);
+  const [comparisonTireA, setComparisonTireA] = useState<TireProduct | null>(null);
+  const [comparisonTireB, setComparisonTireB] = useState<TireProduct | null>(null);
   const [searchedPlate, setSearchedPlate] = useState<string>('');
 
   // Hero Search Active filter
@@ -101,11 +123,11 @@ export default function App() {
   ) => {
     setCartItems((prev) => {
       const existing = prev.find(
-        (i) => i.product.id === product.id && i.selectedDot === selectedDot
+        (i) => i.product && i.product.id === product.id && i.selectedDot === selectedDot
       );
       if (existing) {
         return prev.map((i) =>
-          i.product.id === product.id && i.selectedDot === selectedDot
+          i.product && i.product.id === product.id && i.selectedDot === selectedDot
             ? { ...i, quantity: i.quantity + quantity, withAssembly }
             : i
         );
@@ -128,7 +150,10 @@ export default function App() {
     setCartItems((prev) =>
       prev
         .map((item) => {
-          if (item.product.id === productId && item.selectedDot === selectedDot) {
+          const match =
+            (item.product && item.product.id === productId && item.selectedDot === selectedDot) ||
+            (item.service && item.service.id === productId);
+          if (match) {
             const nextQty = item.quantity + delta;
             return nextQty > 0 ? { ...item, quantity: nextQty } : null;
           }
@@ -140,18 +165,47 @@ export default function App() {
 
   const handleRemoveCartItem = (productId: string, selectedDot: number) => {
     setCartItems((prev) =>
-      prev.filter((i) => !(i.product.id === productId && i.selectedDot === selectedDot))
+      prev.filter((item) => {
+        const match =
+          (item.product && item.product.id === productId && item.selectedDot === selectedDot) ||
+          (item.service && item.service.id === productId);
+        return !match;
+      })
     );
   };
 
   const handleToggleAssembly = (productId: string, selectedDot: number) => {
     setCartItems((prev) =>
       prev.map((i) =>
-        i.product.id === productId && i.selectedDot === selectedDot
+        i.product && i.product.id === productId && i.selectedDot === selectedDot
           ? { ...i, withAssembly: !i.withAssembly }
           : i
       )
     );
+  };
+
+  const handleBookService = (service: any) => {
+    setCartItems((prev) => {
+      const existing = prev.find((i) => i.service?.id === service.id);
+      if (existing) {
+        return prev.map((i) =>
+          i.service?.id === service.id ? { ...i, quantity: i.quantity + 1 } : i
+        );
+      }
+      return [
+        ...prev,
+        {
+          id: `srv-${service.id}`,
+          itemType: 'service',
+          service,
+          quantity: 1,
+          selectedDot: 2026,
+          withAssembly: false,
+          assemblyPricePerTire: 0
+        }
+      ];
+    });
+    setIsCartOpen(true);
   };
 
   const handleClearCart = () => {
@@ -161,13 +215,7 @@ export default function App() {
   const handleSaveOrder = (newOrder: OrderRecord) => {
     setOrders((prev) => [newOrder, ...prev]);
     // Canlı API mevcutsa backend'e asenkron ilet (admin paneline anında düşmesi için)
-    fetch('http://localhost:5180/api/orders', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newOrder)
-    }).catch(() => {
-      // API çevrimdışıysa sessizce yerel state'ten devam et
-    });
+    saveOrderToApi(newOrder);
   };
 
   const handleReviseOrder = (orderNumber: string, revisedData: Partial<OrderRecord>) => {
@@ -175,18 +223,7 @@ export default function App() {
       prev.map((o) => (o.orderNumber === orderNumber ? { ...o, ...revisedData } : o))
     );
     // Canlı API mevcutsa revizyonu backend'e asenkron ilet
-    fetch(`http://localhost:5180/api/orders/${orderNumber}/revise`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        deliveryType: revisedData.deliveryType,
-        appointmentDate: revisedData.appointmentDate,
-        timeSlot: revisedData.timeSlot,
-        bayLift: revisedData.bayLift
-      })
-    }).catch(() => {
-      // API çevrimdışıysa sessizce yerel state'ten devam et
-    });
+    reviseOrderInApi(orderNumber, revisedData);
   };
 
   // Hero Search Handlers
@@ -195,7 +232,12 @@ export default function App() {
     if (season && season !== 'all') {
       setFilters((prev) => ({ ...prev, season }));
     }
-    navigate('/katalog');
+    const params = new URLSearchParams();
+    params.set('width', String(width));
+    params.set('ratio', String(ratio));
+    params.set('rim', String(rim));
+    if (season && season !== 'all') params.set('season', season);
+    navigate(`/katalog?${params.toString()}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -209,8 +251,15 @@ export default function App() {
         rim: Number(rim),
         carName: `${make} ${model}`
       });
+      const params = new URLSearchParams();
+      params.set('width', w);
+      params.set('ratio', r);
+      params.set('rim', rim);
+      params.set('car', `${make} ${model}`);
+      navigate(`/katalog?${params.toString()}`);
+    } else {
+      navigate('/katalog');
     }
-    navigate('/katalog');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -236,6 +285,17 @@ export default function App() {
     }, 50);
   };
 
+  const handleOpenComparison = (product: TireProduct) => {
+    setComparisonTireA(product);
+    // Aynı jant çapında veya katalogdaki farklı bir modeli karşılaştırma adayı olarak seç
+    const candidate =
+      products.find((p) => p.id !== product.id && p.rimDiameter === product.rimDiameter) ||
+      products.find((p) => p.id !== product.id) ||
+      null;
+    setComparisonTireB(candidate);
+    setIsComparisonOpen(true);
+  };
+
   // Wrapper for product detail page
   const ProductDetailRoute = () => {
     const { id } = useParams<{ id: string }>();
@@ -252,6 +312,7 @@ export default function App() {
         onGoCatalog={() => navigate('/katalog')}
         onGoBack={() => navigate(-1)}
         onAddToCart={handleAddToCart}
+        onOpenComparison={handleOpenComparison}
       />
     );
   };
@@ -340,7 +401,7 @@ export default function App() {
 
       <ServicesSection
         services={MOCK_SERVICES}
-        onBookService={() => setIsCartOpen(true)}
+        onBookService={handleBookService}
       />
     </>
   );
@@ -357,6 +418,8 @@ export default function App() {
         onOpenPhotoConsult={() => setIsPhotoConsultOpen(true)}
         onOpenAppointment={() => setIsCartOpen(true)}
         onOpenOrderTracking={() => setIsOrderTrackingOpen(true)}
+        onOpenServiceHistory={() => setIsServiceHistoryOpen(true)}
+        onOpenWarranty={() => setIsWarrantyOpen(true)}
         onNavigateSection={handleNavbarNavigate}
       />
 
@@ -389,6 +452,8 @@ export default function App() {
                   });
                 }}
                 availableBrands={availableBrands}
+                heroSearchActive={heroSearchActive}
+                onClearHeroSearch={() => setHeroSearchActive(null)}
               />
             }
           />
@@ -404,6 +469,8 @@ export default function App() {
         }}
         onOpenPhotoConsult={() => setIsPhotoConsultOpen(true)}
         onOpenOrderTracking={() => setIsOrderTrackingOpen(true)}
+        onOpenServiceHistory={() => setIsServiceHistoryOpen(true)}
+        onOpenWarranty={() => setIsWarrantyOpen(true)}
       />
 
       {/* Modals */}
@@ -413,6 +480,11 @@ export default function App() {
         hotelRecords={hotelRecords}
         initialPlate={searchedPlate}
         onBookAppointment={() => setIsCartOpen(true)}
+        availableProducts={products}
+        onSelectNewTire={(tire, dot, qty) => {
+          handleAddToCart(tire, dot, true, qty);
+          setIsCartOpen(true);
+        }}
       />
 
       <PhotoConsultModal
@@ -440,6 +512,30 @@ export default function App() {
         onClose={() => setIsOrderTrackingOpen(false)}
         orders={orders}
         onReviseOrder={handleReviseOrder}
+      />
+
+      <VehicleServiceHistoryModal
+        isOpen={isServiceHistoryOpen}
+        onClose={() => setIsServiceHistoryOpen(false)}
+        initialPlate={searchedPlate}
+      />
+
+      <WarrantyClaimModal
+        isOpen={isWarrantyOpen}
+        onClose={() => setIsWarrantyOpen(false)}
+        initialPlate={searchedPlate}
+      />
+
+      <TireComparisonModal
+        isOpen={isComparisonOpen}
+        onClose={() => setIsComparisonOpen(false)}
+        tireA={comparisonTireA}
+        tireB={comparisonTireB}
+        onSelectTire={(p) => {
+          setIsComparisonOpen(false);
+          navigate(`/urun/${p.id}`);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
       />
     </div>
   );

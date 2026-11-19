@@ -16,9 +16,19 @@ import {
   Edit3,
   Check,
   MessageCircle,
-  ArrowRight
+  ArrowRight,
+  Printer,
+  CalendarPlus,
+  Share2,
+  Coffee,
+  Sparkles,
+  FileText,
+  Navigation
 } from 'lucide-react';
 import { OrderRecord } from '../../shared/types';
+import { formatOrderNumber, formatPlate } from '../../shared/utils/formatters';
+import { lookupOrder } from '../../services/apiService';
+import { DynamicQrCode } from '../../shared/components/DynamicQrCode';
 
 interface OrderTrackingModalProps {
   isOpen: boolean;
@@ -45,18 +55,17 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
   const [revisedLift, setRevisedLift] = useState<string>('');
   const [revisionSuccess, setRevisionSuccess] = useState<boolean>(false);
 
+  // Akıllı Hafıza: Son verilen sipariş veya plaka
+  const recentOrder = typeof window !== 'undefined' ? localStorage.getItem('lp_recent_order') : null;
+  const recentPlate = typeof window !== 'undefined' ? localStorage.getItem('lp_plate_number') : null;
+
   if (!isOpen) return null;
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     const query = searchInput.trim().toUpperCase();
-    const found = orders.find(
-      (o) =>
-        o.orderNumber.toUpperCase() === query ||
-        o.plateNumber.replace(/\s+/g, '').toUpperCase() === query.replace(/\s+/g, '') ||
-        o.customerPhone.replace(/\D/g, '').endsWith(query.replace(/\D/g, ''))
-    );
-    setSearchedOrder(found || null);
+    const found = await lookupOrder(query, orders);
+    setSearchedOrder(found);
     setHasSearched(true);
     setIsRevising(false);
     setRevisionSuccess(false);
@@ -69,10 +78,10 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
     }
   };
 
-  const handleQuickLookup = (sampleNumber: string) => {
+  const handleQuickLookup = async (sampleNumber: string) => {
     setSearchInput(sampleNumber);
-    const found = orders.find((o) => o.orderNumber === sampleNumber);
-    setSearchedOrder(found || null);
+    const found = await lookupOrder(sampleNumber, orders);
+    setSearchedOrder(found);
     setHasSearched(true);
     setIsRevising(false);
     setRevisionSuccess(false);
@@ -180,14 +189,32 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
               </button>
             </div>
 
-            {/* Quick Sample Links */}
+            {/* Quick Sample Links & Akıllı Hafıza */}
             {!hasSearched && (
-              <div className="flex items-center gap-2 pt-2 text-[11px] text-slate-500">
+              <div className="flex items-center gap-2 pt-2 text-[11px] text-slate-500 flex-wrap">
+                {recentOrder && (
+                  <button
+                    type="button"
+                    onClick={() => handleQuickLookup(recentOrder)}
+                    className="px-2.5 py-1 bg-red-50 text-red-700 border border-red-200 rounded-lg font-bold flex items-center gap-1 hover:bg-red-100 transition-colors shadow-2xs cursor-pointer"
+                  >
+                    <span>⚡ Son Siparişiniz: {recentOrder}</span>
+                  </button>
+                )}
+                {recentPlate && recentPlate !== '34 LP 2026' && (
+                  <button
+                    type="button"
+                    onClick={() => handleQuickLookup(recentPlate)}
+                    className="px-2.5 py-1 bg-slate-100 text-slate-800 border border-slate-200 rounded-lg font-bold flex items-center gap-1 hover:bg-slate-200 transition-colors shadow-2xs cursor-pointer"
+                  >
+                    <span>🚗 Plakanız: {recentPlate}</span>
+                  </button>
+                )}
                 <span>Örnek kayıt:</span>
                 <button
                   type="button"
                   onClick={() => handleQuickLookup('LP-2026-9812')}
-                  className="underline font-bold text-red-600 hover:text-red-700"
+                  className="underline font-bold text-red-600 hover:text-red-700 cursor-pointer"
                 >
                   LP-2026-9812 (Mehmet Akın - 34 LP 2026)
                 </button>
@@ -272,7 +299,68 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
                     </div>
                   </div>
                 </div>
+
+                {/* Fatura Bilgisi */}
+                <div className="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-1">
+                  <span className="text-[10px] font-black uppercase text-slate-400 block">Fatura Bilgisi</span>
+                  <div className="flex items-center gap-2">
+                    <FileText className="w-4 h-4 text-slate-600 shrink-0" />
+                    <div>
+                      <p className="text-xs font-black text-slate-900">
+                        {searchedOrder.invoiceType === 'corporate'
+                          ? `Kurumsal: ${searchedOrder.companyName || 'Şirket'}`
+                          : 'Bireysel (Şahıs Faturası)'}
+                      </p>
+                      {searchedOrder.invoiceType === 'corporate' && searchedOrder.taxNumber && (
+                        <p className="text-[11px] text-slate-600 font-mono">
+                          VKN: {searchedOrder.taxNumber} {searchedOrder.taxOffice ? `(${searchedOrder.taxOffice})` : ''}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Servis Bekleme Tercihi */}
+                <div className="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-1">
+                  <span className="text-[10px] font-black uppercase text-slate-400 block">Servis Tercihi</span>
+                  <div className="flex items-center gap-2">
+                    <Coffee className="w-4 h-4 text-blue-600 shrink-0" />
+                    <div>
+                      <p className="text-xs font-black text-slate-900">
+                        {searchedOrder.waitingPreference === 'drop_and_leave'
+                          ? 'Aracı Bırakıp Teslim Alacak'
+                          : 'Bekleme Salonunda Bekleyecek (Hızlı Montaj)'}
+                      </p>
+                      <p className="text-[11px] text-slate-600 font-medium">
+                        {searchedOrder.deliveryType === 'workshop' ? 'Atölye randevulu işlem' : 'Kargo ile gönderim'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
+
+              {/* Ek Hizmetler veya Şikayet Notu varsa */}
+              {(searchedOrder.additionalServices?.newValves || searchedOrder.additionalServices?.nitrogenFill || searchedOrder.customerComplaintNotes) && (
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2 text-xs">
+                  {(searchedOrder.additionalServices?.newValves || searchedOrder.additionalServices?.nitrogenFill) && (
+                    <div className="flex items-center gap-2 text-emerald-800 font-semibold">
+                      <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>
+                        Seçilen Ek Hizmetler: {[
+                          searchedOrder.additionalServices?.newValves && '4x Yeni Sibop Takımı',
+                          searchedOrder.additionalServices?.nitrogenFill && '4x Nitrojen Gazı Dolumu'
+                        ].filter(Boolean).join(' + ')}
+                      </span>
+                    </div>
+                  )}
+                  {searchedOrder.customerComplaintNotes && (
+                    <div className="pt-1.5 border-t border-slate-200 text-slate-700">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Ustaya İletilen Şikayet / Not:</span>
+                      <p className="italic text-slate-800 mt-0.5">"{searchedOrder.customerComplaintNotes}"</p>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Items in Order */}
               <div className="space-y-2">
@@ -289,12 +377,14 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
                         {item.brand} {item.patternName}
                       </p>
                       <p className="text-slate-600 font-mono text-[11px] mt-0.5">
-                        {item.size} • <strong className="text-red-600 font-bold">DOT {item.dotYear}</strong> • {item.quantity} Adet
+                        {item.size ? `${item.size} • ` : ''}
+                        {item.dotYear ? <strong className="text-red-600 font-bold">DOT {item.dotYear} • </strong> : null}
+                        {item.quantity} Adet
                         {item.withAssembly && <span className="text-emerald-700 font-semibold ml-2">(+ Montaj & Balans Dahil)</span>}
                       </p>
                     </div>
                     <span className="font-mono font-bold text-slate-900">
-                      {(item.unitPrice * item.quantity + (item.withAssembly ? item.assemblyPricePerTire * item.quantity : 0)).toLocaleString('tr-TR')} ₺
+                      {(item.unitPrice * item.quantity + (item.withAssembly ? (item.assemblyPricePerTire || 150) * item.quantity : 0)).toLocaleString('tr-TR')} ₺
                     </span>
                   </div>
                 ))}
@@ -332,6 +422,34 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
                     </button>
                   )}
                 </div>
+
+                {/* Peron Ekspres Giriş QR Kodu (Brifing Bölüm 3) */}
+                {searchedOrder.deliveryType === 'workshop' && !isRevising && (
+                  <div className="pt-3 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
+                    <div>
+                      <span className="text-xs font-black text-slate-900 block">
+                        Peron Ekspres Giriş QR Kodu
+                      </span>
+                      <p className="text-[11px] text-slate-500 font-medium mt-0.5 max-w-sm">
+                        Atölyeye vardığınızda resepsiyonda sıra beklemeden bu kodu doğrudan peron şefine okutabilirsiniz.
+                      </p>
+                      <a
+                        href="https://www.google.com/maps/dir/?api=1&destination=40.9855,29.1120&destination_place_id=LastikPoint+Yetkili+Servis+Merkezi"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold transition-colors shadow-2xs"
+                      >
+                        <Navigation className="w-3.5 h-3.5 text-blue-600" />
+                        <span>Servise Canlı Yol Tarifi Al (Haritalar)</span>
+                      </a>
+                    </div>
+                    <DynamicQrCode
+                      value={`LP-ORD:${searchedOrder.orderNumber}:${searchedOrder.plateNumber.replace(/\s+/g, '')}`}
+                      subTitle="Peron Şefine Okutun"
+                      size={110}
+                    />
+                  </div>
+                )}
 
                 {/* Revision Form Mode */}
                 {isRevising && (

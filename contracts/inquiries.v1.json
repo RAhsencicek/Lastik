@@ -24,6 +24,19 @@
       "notes": "Stok gelince SMS bildirimi istendi.",
       "status": "active",
       "createdAt": "2026-11-06T14:20:00Z"
+    },
+    {
+      "id": "INQ-203",
+      "type": "warranty_claim",
+      "claimNumber": "LP-GAR-8412",
+      "customerPhone": "0532 999 88 77",
+      "plateNumber": "34 LP 2026",
+      "orderNumber": "LP-2026-9812",
+      "tirePattern": "Petlas SnowMaster W651",
+      "issueType": "sidewall_bubble",
+      "notes": "Ön sağ lastik yanak kısmında hafif kabarma fark edildi, garanti incelemesi talep edildi.",
+      "status": "pending_review",
+      "createdAt": "2026-11-08T16:00:00Z"
     }
   ]
 }

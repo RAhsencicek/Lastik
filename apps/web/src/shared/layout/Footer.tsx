@@ -14,12 +14,16 @@ interface FooterProps {
   onOpenHotelLookup: () => void;
   onOpenPhotoConsult: () => void;
   onOpenOrderTracking?: () => void;
+  onOpenServiceHistory?: () => void;
+  onOpenWarranty?: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
   onOpenHotelLookup,
   onOpenPhotoConsult,
-  onOpenOrderTracking
+  onOpenOrderTracking,
+  onOpenServiceHistory,
+  onOpenWarranty
 }) => {
   return (
     <footer className="bg-slate-900 border-t border-slate-800 text-slate-400 text-xs">
@@ -101,6 +105,20 @@ export const Footer: React.FC<FooterProps> = ({
                 <li>
                   <button onClick={onOpenOrderTracking} className="hover:text-red-400 font-bold transition-colors text-red-500">
                     Sipariş & Randevu Takip / Revize
+                  </button>
+                </li>
+              )}
+              {onOpenServiceHistory && (
+                <li>
+                  <button onClick={onOpenServiceHistory} className="hover:text-blue-400 font-bold transition-colors text-slate-300">
+                    Araç Servis Karnesi (CRM Geçmişi)
+                  </button>
+                </li>
+              )}
+              {onOpenWarranty && (
+                <li>
+                  <button onClick={onOpenWarranty} className="hover:text-amber-400 font-bold transition-colors text-slate-300">
+                    Garanti Sorgula & Arıza Masası
                   </button>
                 </li>
               )}
